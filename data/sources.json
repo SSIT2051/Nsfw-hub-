@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T19:50:10Z",
+  "generatedAt": "2026-12-02T20:01:53Z",
   "hub": {
     "feed": "hub.json",
     "labeledFeed": "hub-labeled.json",
@@ -110,7 +110,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 3,
-      "durationSeconds": 6.44
+      "durationSeconds": 6.09
     },
     {
       "slug": "limetorrents",
@@ -589,7 +589,7 @@
       "feedType": "torrent",
       "permissionNote": "",
       "priority": 50,
-      "notes": "gamestorrents.tv redirects to gamestorrents.app, a JavaScript SPA with no server-rendered magnets; only a Telegram link.",
+      "notes": "gamestorrents.app is now a server-rendered catalogue, but every download goes through /en/download/<hash>/ with a Cloudflare Turnstile challenge before it returns the .torrent. The catalogue is readable; the download gate is not bypassed.",
       "feed": null,
       "entries": 0,
       "status": "disabled",

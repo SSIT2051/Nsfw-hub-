@@ -332,8 +332,10 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="general",
         adapter=None,
         enabled=False,
-        notes="gamestorrents.tv redirects to gamestorrents.app, a JavaScript "
-        "SPA with no server-rendered magnets; only a Telegram link.",
+        notes="gamestorrents.app is now a server-rendered catalogue, but every "
+        "download goes through /en/download/<hash>/ with a Cloudflare Turnstile "
+        "challenge before it returns the .torrent. The catalogue is readable; "
+        "the download gate is not bypassed.",
     ),
 )
 
