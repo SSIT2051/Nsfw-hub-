@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T20:01:53Z",
+  "generatedAt": "2026-12-02T20:13:30Z",
   "hub": {
     "feed": "hub.json",
     "labeledFeed": "hub-labeled.json",
@@ -109,8 +109,8 @@
       "entries": 120,
       "status": "ok",
       "lastError": null,
-      "requests": 3,
-      "durationSeconds": 6.09
+      "requests": 2,
+      "durationSeconds": 1.5
     },
     {
       "slug": "limetorrents",
@@ -569,7 +569,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 33,
-      "durationSeconds": 133.18
+      "durationSeconds": 143.71
     },
     {
       "slug": "gamestorrents",
