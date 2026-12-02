@@ -200,6 +200,11 @@ def _from_epoch(value: int | float) -> datetime:
 
 
 def _parse_text_date(text: str) -> datetime | None:
+    # ISO-8601 dates from WordPress, JSON-LD and <time datetime="...">.
+    try:
+        return datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        pass
     # RFC 2822 / RSS dates.
     try:
         return parsedate_to_datetime(text)

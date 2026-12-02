@@ -14,11 +14,13 @@ from .config import (
     DEFAULT_STATE_DIR,
     DEFAULT_TIMEOUT,
     DEFAULT_WORKERS,
+    DDL_FEED,
+    DDL_LABELED_FEED,
     HUB_FEED,
     HUB_LABELED_FEED,
     PER_SOURCE_DIR,
 )
-from .registry import SOURCES, enabled_sources
+from .registry import SOURCES, SOURCE_BY_SLUG, enabled_sources
 from .validate import validate_feed_file
 
 
@@ -86,6 +88,8 @@ def main(argv: list[str] | None = None) -> int:
         report = run_build(options)
         print()
         print(f"Combined feed: {report.combined_count} unique torrents")
+        if report.ddl_count:
+            print(f"DDL feed: {report.ddl_count} unique direct-download entries")
         for path in report.written:
             print(f"Wrote {path}")
         for error in report.errors:
@@ -120,7 +124,13 @@ def main(argv: list[str] | None = None) -> int:
 
 def _check(output_dir: Path, *, allow_small: bool) -> int:
     min_entries = 0 if allow_small else 1
-    paths = [output_dir / HUB_FEED, output_dir / HUB_LABELED_FEED, output_dir / CATALOG]
+    paths = [
+        output_dir / HUB_FEED,
+        output_dir / HUB_LABELED_FEED,
+        output_dir / DDL_FEED,
+        output_dir / DDL_LABELED_FEED,
+        output_dir / CATALOG,
+    ]
     source_dir = output_dir / PER_SOURCE_DIR
     if source_dir.exists():
         paths.extend(sorted(source_dir.glob("*.json")))
@@ -128,6 +138,9 @@ def _check(output_dir: Path, *, allow_small: bool) -> int:
     failed = False
     for path in paths:
         if not path.exists():
+            if path.name in {DDL_FEED, DDL_LABELED_FEED}:
+                print(f"SKIP    {path} (no DDL entries)")
+                continue
             print(f"MISSING {path}")
             failed = True
             continue
@@ -140,7 +153,11 @@ def _check(output_dir: Path, *, allow_small: bool) -> int:
                 print(f"INVALID {path}: {exc}")
                 failed = True
             continue
-        errors = validate_feed_file(path, min_entries=min_entries)
+        spec = SOURCE_BY_SLUG.get(path.stem)
+        allow_ddl = path.name in {DDL_FEED, DDL_LABELED_FEED} or bool(spec and spec.ddl)
+        errors = validate_feed_file(
+            path, min_entries=min_entries, allow_ddl=allow_ddl
+        )
         if errors:
             failed = True
             print(f"INVALID {path}")

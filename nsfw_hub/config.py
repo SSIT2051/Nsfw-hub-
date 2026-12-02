@@ -60,7 +60,9 @@ HYDRA_DDL_PREFIXES = (
     "https://vikingfile.com",
     "https://vik1ngfile.site",
     "https://www.rootz.so",
+    "https://rootz.so",
     "https://filekeeper.net/",
+    "https://filekeeper.net",
     "https://1fichier.com",
 )
 

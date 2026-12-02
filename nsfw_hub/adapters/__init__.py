@@ -8,7 +8,9 @@ from .crotorrents import CroTorrentsAdapter
 from .fitgirl import FitGirlAdapter
 from .gazellegames import GazelleGamesAdapter
 from .ggbases import GGBasesAdapter
+from .igg import IGGAdapter
 from .limetorrents import LimeTorrentsAdapter
+from .nyaa import NyaaAdapter
 from .pcgamestorrents import PCGamesTorrentsAdapter
 from .ptorrents import PTorrentsAdapter
 from .sukebei import SukebeiAdapter
@@ -24,6 +26,8 @@ ADAPTERS: dict[str, type[BaseAdapter]] = {
     "crotorrents": CroTorrentsAdapter,
     "gazellegames": GazelleGamesAdapter,
     "ggbases": GGBasesAdapter,
+    "igg": IGGAdapter,
+    "nyaa": NyaaAdapter,
     "pcgamestorrents": PCGamesTorrentsAdapter,
     "ptorrents": PTorrentsAdapter,
     "1337x": X1337Adapter,

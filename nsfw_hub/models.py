@@ -114,6 +114,7 @@ class SourceSpec:
     robots_blocked: bool = False
     robots_override: bool = False
     requires_browser: bool = False
+    ddl: bool = False
     permission_note: str = ""
     notes: str = ""
     priority: int = 50

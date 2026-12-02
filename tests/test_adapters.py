@@ -3,6 +3,8 @@ import re
 
 from nsfw_hub.adapters.apibay import parse_apibay
 from nsfw_hub.adapters.limetorrents import parse_limetorrents_detail, parse_limetorrents_listing
+from nsfw_hub.adapters.igg import parse_igg_ddl
+from nsfw_hub.adapters.nyaa import parse_nyaa_rss
 from nsfw_hub.adapters.sukebei import parse_sukebei_rss
 from nsfw_hub.adapters.ggbases import parse_listing as parse_ggbases_listing
 from nsfw_hub.adapters.pcgamestorrents import parse_wp_posts as parse_pcgt_posts
@@ -34,6 +36,20 @@ def test_parse_tokyotosho(fixtures):
     assert items[0].file_size == "183.3 MB"
     assert ISO_RE.match(items[0].upload_date)
     assert items[0].page_url.endswith("details.php?id=2157199")
+
+
+def test_parse_igg_ddl(fixtures):
+    links = parse_igg_ddl((fixtures / "igg_post.html").read_text())
+    assert [label for label, _ in links] == ["GoFile", "1Fichier"]
+    assert links[0][1].endswith("url=gofile123")
+
+
+def test_parse_nyaa_games(fixtures):
+    items = parse_nyaa_rss((fixtures / "nyaa_games.xml").read_text())
+    assert len(items) == 1
+    assert items[0].infohash == "acdc6d4eceecb103a8c7056fa9fb39398a5bf38f"
+    assert items[0].seeders == 3
+    assert items[0].category == "Software - Games"
 
 
 def test_parse_sukebei_skips_videos(fixtures):
