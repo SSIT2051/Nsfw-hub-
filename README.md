@@ -324,8 +324,11 @@ pagination to the search-based adapters. A full crawl of LimeTorrents alone is
 
 ### Operational
 
-- The repo has not been pushed to GitHub yet.
-- The GitHub Actions workflow needs **Read and write** workflow permissions.
+- The work is published on `openhands/torrent-sources` in PR #1. The initial
+  `main` branch is at the previous baseline commit, so the new sources reach
+  `main` when the PR is merged.
+- The `Tests` workflow passes on the PR. The `Update torrent hub` workflow needs
+  **Read and write** workflow permissions before its scheduled commits can push.
 - The daily run is capped at 200 entries per source and 1 listing page; the
   weekly run is capped at 4 pages. The browser-backed and search-backed
   adapters apply their own lower caps. These caps keep the schedule polite but
