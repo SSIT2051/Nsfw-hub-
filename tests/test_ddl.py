@@ -64,3 +64,27 @@ def test_merge_and_dedupe_ddl_items():
     )
     assert len(merge_items([first], [second], ddl=True)) == 1
     assert len(dedupe_ddl([first, second])) == 1
+
+
+def test_check_skips_missing_ddl_feeds(tmp_path):
+    import json
+
+    from nsfw_hub.cli import _check
+
+    feed = {
+        "name": "test",
+        "downloads": [
+            {
+                "title": "Game",
+                "uris": ["magnet:?xt=urn:btih:" + "a" * 40],
+                "uploadDate": "2026-12-02T00:00:00Z",
+                "fileSize": "1 GB",
+            }
+        ],
+    }
+    (tmp_path / "hub.json").write_text(json.dumps(feed), encoding="utf-8")
+    (tmp_path / "hub-labeled.json").write_text(json.dumps(feed), encoding="utf-8")
+    (tmp_path / "catalog.json").write_text(
+        json.dumps({"count": 0, "entries": []}), encoding="utf-8"
+    )
+    assert _check(tmp_path, allow_small=True) == 0

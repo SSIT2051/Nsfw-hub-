@@ -138,6 +138,9 @@ def _check(output_dir: Path, *, allow_small: bool) -> int:
     failed = False
     for path in paths:
         if not path.exists():
+            if path.name in {DDL_FEED, DDL_LABELED_FEED}:
+                print(f"SKIP    {path} (no DDL entries)")
+                continue
             print(f"MISSING {path}")
             failed = True
             continue
