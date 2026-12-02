@@ -11,6 +11,7 @@ from typing import Iterable
 
 from .adapters import get_adapter
 from .adapters.base import FetchContext
+from .browser import BrowserUnavailable
 from .config import (
     CATALOG,
     DEFAULT_OUTPUT_DIR,
@@ -145,6 +146,7 @@ def build_source(spec: SourceSpec, options: BuildOptions) -> SourceResult:
         rate_limit=options.delay if options.delay is not None else spec.rate_limit,
         budget=options.budget or spec.budget,
         transport=spec.transport,
+        robots_override=spec.robots_override,
         verbose=options.verbose,
     )
     ctx = FetchContext(
@@ -162,6 +164,9 @@ def build_source(spec: SourceSpec, options: BuildOptions) -> SourceResult:
     try:
         raw_items = adapter_cls().fetch(ctx)
         result.status = "ok" if raw_items else "empty"
+    except BrowserUnavailable as exc:
+        result.status = "browser-required"
+        result.error = str(exc)
     except RobotsDisallowed as exc:
         result.status = "robots-blocked"
         result.error = str(exc)
@@ -181,7 +186,7 @@ def build_source(spec: SourceSpec, options: BuildOptions) -> SourceResult:
 
     old_items = [] if options.full else load_previous_meta(options.output_dir, spec.slug)
 
-    if result.status in {"error", "robots-blocked", "budget", "auth-required"}:
+    if result.status in {"error", "robots-blocked", "budget", "auth-required", "browser-required"}:
         result.items = old_items
         return result
 
@@ -403,6 +408,9 @@ def _write_sources_index(options: BuildOptions, results: list[SourceResult]) -> 
             "requiresAuth": spec.requires_auth,
             "authEnv": spec.auth_env,
             "robotsBlocked": spec.robots_blocked,
+            "robotsOverride": spec.robots_override,
+            "requiresBrowser": spec.requires_browser,
+            "permissionNote": spec.permission_note,
             "priority": spec.priority,
             "notes": spec.notes,
             "feed": f"{PER_SOURCE_DIR}/{spec.slug}.json" if spec.enabled else None,
@@ -443,10 +451,16 @@ def _write_sources_index(options: BuildOptions, results: list[SourceResult]) -> 
 def run_health(options: BuildOptions) -> dict:
     entries = []
     for spec in SOURCES:
-        if spec.robots_blocked:
+        if spec.robots_blocked and not spec.robots_override:
             entries.append(_health_entry(spec, "robots-blocked", None, None, spec.notes))
             continue
-        http = HttpClient(timeout=min(options.timeout, 20), rate_limit=0.2, budget=5, retries=1)
+        http = HttpClient(
+            timeout=min(options.timeout, 20),
+            rate_limit=0.2,
+            budget=5,
+            retries=1,
+            robots_override=spec.robots_override,
+        )
         started = time.monotonic()
         status = "ok"
         http_status = None

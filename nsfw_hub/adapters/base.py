@@ -27,9 +27,16 @@ class FetchContext:
 
 class BaseAdapter:
     slug = ""
+    default_limit = 0
 
     def fetch(self, ctx: FetchContext) -> list[TorrentItem]:
         raise NotImplementedError
+
+    def effective_limit(self, ctx: FetchContext) -> int:
+        """Respect an explicit --limit, but never exceed the adapter's cap."""
+        if ctx.limit and ctx.limit > 0:
+            return min(ctx.limit, self.default_limit) if self.default_limit else ctx.limit
+        return self.default_limit
 
     @staticmethod
     def cap(items: list[TorrentItem], limit: int) -> list[TorrentItem]:

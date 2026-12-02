@@ -14,6 +14,7 @@ class TorrentItem:
     page_url: str
     source: str
     magnet: str | None = None
+    ddl_uri: str | None = None
     torrent_url: str | None = None
     file_size: str = "N/A"
     upload_date: str = ""
@@ -26,11 +27,12 @@ class TorrentItem:
 
     def to_download(self) -> dict[str, Any]:
         """Strict Hydra download record: exactly the four required fields."""
-        if not self.magnet:
-            raise ValueError(f"item without magnet: {self.title!r}")
+        uri = self.magnet or self.ddl_uri
+        if not uri:
+            raise ValueError(f"item without magnet or DDL uri: {self.title!r}")
         return {
             "title": self.title,
-            "uris": [self.magnet],
+            "uris": [uri],
             "uploadDate": self.upload_date,
             "fileSize": self.file_size,
         }
@@ -42,6 +44,7 @@ class TorrentItem:
             "page_url": self.page_url,
             "source": self.source,
             "magnet": self.magnet,
+            "ddl_uri": self.ddl_uri,
             "torrent_url": self.torrent_url,
             "file_size": self.file_size,
             "upload_date": self.upload_date,
@@ -63,6 +66,7 @@ class TorrentItem:
                 page_url=str(payload.get("page_url") or ""),
                 source=str(payload.get("source") or ""),
                 magnet=payload.get("magnet"),
+                ddl_uri=payload.get("ddl_uri"),
                 torrent_url=payload.get("torrent_url"),
                 file_size=str(payload.get("file_size") or "N/A"),
                 upload_date=str(payload.get("upload_date") or ""),
@@ -84,6 +88,7 @@ class TorrentItem:
             "pageUrl": self.page_url,
             "infohash": self.infohash,
             "magnet": self.magnet,
+            "ddlUri": self.ddl_uri,
             "fileSize": self.file_size,
             "uploadDate": self.upload_date,
             "seeders": self.seeders,
@@ -107,6 +112,9 @@ class SourceSpec:
     requires_auth: bool = False
     auth_env: str | None = None
     robots_blocked: bool = False
+    robots_override: bool = False
+    requires_browser: bool = False
+    permission_note: str = ""
     notes: str = ""
     priority: int = 50
     rate_limit: float = 0.6

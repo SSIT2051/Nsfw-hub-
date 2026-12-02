@@ -116,8 +116,8 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="general",
         adapter=None,
         enabled=False,
-        notes="The domain 302-redirects to a parking/mirror host that timed out "
-        "from the build environment; no verified feed was possible.",
+        notes="torrentsgames.net is parked. torrentsgames.org is an Indonesian "
+        "SEO clone with no torrent or magnet links.",
     ),
     SourceSpec(
         slug="gazellegames",
@@ -140,7 +140,7 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="general",
         adapter=None,
         enabled=False,
-        notes="Returns HTTP 401 to non-browser clients; no public listing.",
+        notes="Redirects to a parking/filter host; no public catalogue.",
     ),
     SourceSpec(
         slug="rarbg",
@@ -150,7 +150,8 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="general",
         adapter=None,
         enabled=False,
-        notes="RARBG shut down in 2023; the remaining domains are parked or clones.",
+        notes="RARBG shut down in 2023; the remaining domains are parked or "
+        "clones.",
     ),
     SourceSpec(
         slug="torrentsbees",
@@ -160,7 +161,7 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="general",
         adapter=None,
         enabled=False,
-        notes="Parking redirect; timed out from the build environment.",
+        notes="All known domains (com/net/to/org) fail DNS.",
     ),
     SourceSpec(
         slug="torrentsnack",
@@ -170,7 +171,7 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="general",
         adapter=None,
         enabled=False,
-        notes="Domain does not resolve (HTTP 000).",
+        notes="Certificate failure; the domain is effectively dead.",
     ),
     SourceSpec(
         slug="fapforfun",
@@ -180,8 +181,9 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="nsfw",
         adapter=None,
         enabled=False,
-        notes="Publishes direct DDL (Pixeldrain), not torrents; excluded from a "
-        "magnet-only hub.",
+        notes="4,281 H-game posts, but downloads go through ouo.io/exe.io "
+        "human-check shorteners. GGBases republishes FapForFun magnets, so its "
+        "games are covered there.",
     ),
     SourceSpec(
         slug="anidex",
@@ -191,7 +193,8 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="nsfw",
         adapter=None,
         enabled=False,
-        notes="No response from the build environment (HTTP 000).",
+        notes="anidex.info and anidex.moe are unreachable from the build "
+        "environment.",
     ),
     SourceSpec(
         slug="ggbases",
@@ -199,11 +202,35 @@ SOURCES: tuple[SourceSpec, ...] = (
         homepage="https://www.ggbases.com/",
         mirrors=["https://www.ggbases.com/", "https://ggb.dlgal.com/"],
         kind="nsfw",
-        adapter=None,
-        enabled=False,
+        adapter="ggbases",
+        enabled=True,
         robots_blocked=True,
-        notes="robots.txt disallows /magnet.so and /down.so, so magnets cannot be "
-        "resolved without violating the site's rules.",
+        robots_override=True,
+        permission_note="The site owner granted permission to use /magnet.so and "
+        "/down.so (user-confirmed 2026-12-02).",
+        priority=82,
+        rate_limit=1.0,
+        max_pages=1,
+        budget=300,
+        notes="Owner-permitted robots override. Magnets are resolved through "
+        "view.so -> magnet.so -> the JSON hash endpoint on ggb.dlgal.com. "
+        "Publishes FapForFun and girlcelly releases.",
+    ),
+
+    SourceSpec(
+        slug="ptorrents",
+        name="PTorrents",
+        homepage="https://www.ptorrents.com/",
+        mirrors=["https://www.ptorrents.com/"],
+        kind="nsfw",
+        adapter="ptorrents",
+        enabled=True,
+        priority=76,
+        rate_limit=0.8,
+        max_pages=2,
+        budget=150,
+        notes="Adult game category. The direct .torrent behind /dl.php is "
+        "fetched and converted to a magnet.",
     ),
     SourceSpec(
         slug="torrents2download",
@@ -221,21 +248,38 @@ SOURCES: tuple[SourceSpec, ...] = (
         homepage="https://pcgamestorrents.com/",
         mirrors=["https://pcgamestorrents.com/"],
         kind="general",
-        adapter=None,
-        enabled=False,
-        notes="The torrent button points at an obfuscated url-generator.php page "
-        "that did not expose a magnet or .torrent to the builder.",
+        adapter="pcgamestorrents",
+        enabled=True,
+        requires_browser=True,
+        priority=72,
+        rate_limit=1.0,
+        max_pages=2,
+        budget=120,
+        notes="WordPress REST lists the posts; the magnet sits behind a "
+        "JavaScript url-generator.php. A headless Chromium (Playwright) resolves "
+        "the download button. Requires playwright; its Chromium is auto-detected.",
     ),
     SourceSpec(
         slug="1337x",
         name="1337x",
-        homepage="https://1337x.to/",
-        mirrors=["https://1337x.to/", "https://1337x.st/", "https://x1337x.ws/"],
+        homepage="https://1337x.pro/",
+        mirrors=[
+            "https://1337x.pro/",
+            "https://1337x.to/",
+            "https://1337x.st/",
+            "https://x1337x.ws/",
+        ],
         kind="general",
-        adapter=None,
-        enabled=False,
-        notes="Cloudflare 403 to non-browser clients; a browser/proxy transport "
-        "would be required.",
+        adapter="1337x",
+        enabled=True,
+        priority=88,
+        rate_limit=0.8,
+        max_pages=1,
+        budget=300,
+        notes="The official domains answer with a Cloudflare challenge. The "
+        "adapter uses the working 1337x.pro mirror, which allows / in "
+        "robots.txt, supports POST search and exposes the real Info Hash on "
+        "detail pages.",
     ),
     SourceSpec(
         slug="xxxadulttorrent",
@@ -245,7 +289,8 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="nsfw",
         adapter=None,
         enabled=False,
-        notes="No response from the build environment (HTTP 000).",
+        notes="Certificate failure and no working mirror. PTorrents now covers "
+        "the adult-game gap.",
     ),
     SourceSpec(
         slug="igg",
@@ -255,8 +300,8 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="general",
         adapter=None,
         enabled=False,
-        notes="Publishes direct DDL links, not magnets; excluded from a "
-        "magnet-only hub.",
+        notes="The homepage is a landing page with only two external game "
+        "links and WP REST returns 403. No verified catalogue was reachable.",
     ),
     SourceSpec(
         slug="gamestorrents",
@@ -266,8 +311,8 @@ SOURCES: tuple[SourceSpec, ...] = (
         kind="general",
         adapter=None,
         enabled=False,
-        notes="Front end is a JavaScript SPA with no server-rendered magnet or "
-        ".torrent links.",
+        notes="gamestorrents.tv redirects to gamestorrents.app, a JavaScript "
+        "SPA with no server-rendered magnets; only a Telegram link.",
     ),
 )
 

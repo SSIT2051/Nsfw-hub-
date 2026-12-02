@@ -46,10 +46,30 @@ DEFAULT_WORKERS = 4
 MIN_SHRINK_RATIO = 0.70
 MIN_FEED_ENTRIES = 1
 
+# Direct-download hosts that Hydra's launcher maps to a built-in downloader
+# (see getDownloadersForUri in hydralauncher/hydra). A source that publishes
+# one of these can be exposed as a DDL exception instead of a magnet feed.
+HYDRA_DDL_PREFIXES = (
+    "https://gofile.io",
+    "https://pixeldrain.com",
+    "https://datanodes.to",
+    "https://www.mediafire.com",
+    "https://mediafire.com",
+    "https://fuckingfast.co",
+    "https://fuckingfast.net",
+    "https://vikingfile.com",
+    "https://vik1ngfile.site",
+    "https://www.rootz.so",
+    "https://filekeeper.net/",
+    "https://1fichier.com",
+)
+
 # Files written under the output directory.
 HUB_FEED = "hub.json"
 HUB_LABELED_FEED = "hub-labeled.json"
 CATALOG = "catalog.json"
+DDL_FEED = "ddl.json"
+DDL_LABELED_FEED = "ddl-labeled.json"
 SOURCES_INDEX = "sources.json"
 HEALTH = "health.json"
 PER_SOURCE_DIR = "sources"

@@ -11,6 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+browser = ["playwright>=1.40"]
 
 [project.scripts]
 nsfw-hub = "nsfw_hub.cli:main"

@@ -6,7 +6,9 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
+from .config import HYDRA_DDL_PREFIXES
 from .magnet import MagnetError, parse_magnet
 
 ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
@@ -17,7 +19,27 @@ class FeedValidationError(ValueError):
     pass
 
 
-def validate_feed(feed: Any, *, min_entries: int = 1) -> list[str]:
+def is_supported_ddl_uri(uri: str) -> bool:
+    if not isinstance(uri, str) or uri.startswith("magnet:"):
+        return False
+    if any(uri.startswith(prefix) for prefix in HYDRA_DDL_PREFIXES):
+        return True
+    parsed = urlsplit(uri)
+    host = (parsed.hostname or "").lower()
+    if host in {"archive.org", "www.archive.org"}:
+        return parsed.path.startswith("/download/") and bool(
+            re.search(r"\.[A-Za-z0-9]{1,10}$", parsed.path)
+        )
+    if host.endswith(".archive.org"):
+        return "/items/" in parsed.path and bool(
+            re.search(r"\.[A-Za-z0-9]{1,10}$", parsed.path)
+        )
+    return False
+
+
+def validate_feed(
+    feed: Any, *, min_entries: int = 1, allow_ddl: bool = False
+) -> list[str]:
     errors: list[str] = []
     if not isinstance(feed, dict):
         return ["feed is not a JSON object"]
@@ -53,22 +75,30 @@ def validate_feed(feed: Any, *, min_entries: int = 1) -> list[str]:
             continue
 
         entry_hashes: set[str] = set()
+        entry_keys: set[str] = set()
         for uri in uris:
             if not isinstance(uri, str):
                 errors.append(f"{prefix} has a non-string uri")
                 continue
-            if not uri.startswith("magnet:?"):
-                errors.append(f"{prefix} uri is not a magnet: {uri[:60]!r}")
-                continue
-            try:
-                magnet = parse_magnet(uri)
-            except MagnetError as exc:
-                errors.append(f"{prefix} invalid magnet: {exc}")
+            if uri.startswith("magnet:?"):
+                try:
+                    magnet = parse_magnet(uri)
+                except MagnetError as exc:
+                    errors.append(f"{prefix} invalid magnet: {exc}")
+                    continue
+                key = magnet.infohash
+                entry_hashes.add(magnet.infohash)
+            elif allow_ddl and is_supported_ddl_uri(uri):
+                key = uri
+            else:
+                errors.append(
+                    f"{prefix} uri is not a magnet or supported DDL link: {uri[:60]!r}"
+                )
                 continue
             if uri in seen_uris:
-                errors.append(f"{prefix} duplicate uri across feed: {magnet.infohash}")
+                errors.append(f"{prefix} duplicate uri across feed: {key}")
             seen_uris.add(uri)
-            entry_hashes.add(magnet.infohash)
+            entry_keys.add(key)
         if len(entry_hashes) > 1:
             errors.append(f"{prefix} has several different info-hashes in one entry")
 
@@ -80,21 +110,23 @@ def validate_feed(feed: Any, *, min_entries: int = 1) -> list[str]:
         if not isinstance(file_size, str) or not file_size.strip():
             errors.append(f"{prefix} fileSize is empty")
 
-        for infohash in entry_hashes:
-            key = (str(title), infohash)
+        for entry_key in entry_keys:
+            key = (str(title), entry_key)
             if key in seen_entries:
-                errors.append(f"{prefix} duplicate entry: {title!r} {infohash}")
+                errors.append(f"{prefix} duplicate entry: {title!r} {entry_key}")
             seen_entries.add(key)
 
     return errors
 
 
-def validate_feed_file(path: Path, *, min_entries: int = 1) -> list[str]:
+def validate_feed_file(
+    path: Path, *, min_entries: int = 1, allow_ddl: bool = False
+) -> list[str]:
     try:
         feed = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return [f"cannot read {path}: {exc}"]
-    return validate_feed(feed, min_entries=min_entries)
+    return validate_feed(feed, min_entries=min_entries, allow_ddl=allow_ddl)
 
 
 def assert_feed_sane(

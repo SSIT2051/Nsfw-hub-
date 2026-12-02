@@ -12,6 +12,9 @@ result to a magnet, including `.torrent`-only sources (bencode decode → SHA-1 
 the raw `info` dictionary) and sources that publish 32-character base32
 info-hashes.
 
+PCGamesTorrents needs the optional Playwright browser (see Usage). Every other
+adapter uses the Python standard library.
+
 ## What you get
 
 | File | Purpose |
@@ -32,17 +35,19 @@ Every Hydra feed contains exactly the two top-level fields Hydra expects
 
 | Metric | Value |
 | --- | --- |
-| Torrent entries | 2,298 |
-| Distinct game keys | 2,169 |
-| General entries | 1,751 |
-| Adult entries | 547 |
-| With seeders reported | 1,902 |
-| With at least one seeder | 1,496 |
+| Torrent entries | 2,375 |
+| Distinct game keys | 2,245 |
+| General entries | 534 |
+| Adult entries | 320 |
+| The Pirate Bay (general + adult) | 1,521 |
+| With seeders reported | 1,934 |
+| With at least one seeder | 1,524 |
 | Entries with `N/A` size | 181 |
-| Torrents mirrored on 2+ sources | 207 |
+| Torrents mirrored on 2+ sources | 222 |
 
 Per source: The Pirate Bay 1,521; FitGirl 315; CroTorrents 291; Sukebei 205;
-LimeTorrents 101; Tokyo Toshokan 75.
+LimeTorrents 113; Tokyo Toshokan 75; 1337x 20; GGBases 20; PTorrents 20;
+PCGamesTorrents 20.
 
 This is a snapshot of the pages the builder currently reads, not a full crawl of
 every site. The gaps section below explains what is still missing.
@@ -54,13 +59,19 @@ Hydra shows every feed you add as a separate source. To let a user choose the
 torrent site:
 
 1. Add the per-site feed for the site they want, for example
-   `data/sources/fitgirl.json` or `data/sources/tokyotosho.json`.
-2. Or add `data/hub.json` for the combined list.
-3. Or add `data/hub-labeled.json` if they want one list where each title shows
+   `data/sources/fitgirl.json`, `data/sources/1337x.json` or
+   `data/sources/pcgamestorrents.json`.
+2. For adult games, use `data/sources/ptorrents.json`,
+   `data/sources/ggbases.json`, `data/sources/sukebei.json` or
+   `data/sources/tokyotosho.json` as separate choices.
+3. Or add `data/hub.json` for the combined list.
+4. Or add `data/hub-labeled.json` if they want one list where each title shows
    which site(s) it came from.
 
 `data/sources.json` lists every site's mirrors and current status, so the hub
-can show a source picker without guessing.
+can show a source picker without guessing. `data/catalog.json` records each
+entry's `sources` and `sourcePages`, which is enough to build a picker that
+shows every site carrying the same game.
 
 ## Registered sites
 
@@ -74,26 +85,27 @@ can show a source picker without guessing.
 | LimeTorrents | general | Games listing + detail-page magnets | `limetorrents.fun`, `limetorrents.info`, `limetorrents.zone` |
 | FitGirl Repacks | general | WordPress REST API; magnets in posts | `fitgirl-repacks.site` |
 | CroTorrents | general | WordPress REST API; magnets in posts | `crotorrents.com` |
+| 1337x | general | POST search + detail-page Info Hash | `1337x.pro` (official `.to` is Cloudflare-gated) |
+| GGBases | adult | Owner-permitted robots override; `view.so` → `magnet.so` → hash JSON | `ggbases.com`, `ggb.dlgal.com` |
+| PTorrents | adult | Game catalogue → `/dl.php` → `.torrent` → magnet | `ptorrents.com` |
+| PCGamesTorrents | general | WordPress REST + headless Chromium generator | `pcgamestorrents.com` |
 
 ### Listed but disabled (with the reason)
 
 | Site | Mirrors | Why disabled |
 | --- | --- | --- |
-| TorrentsGames | `torrentsgames.net`, `ww38.torrentsgames.net` | Domain 302-redirects to a parking/mirror host that timed out; no verified feed. |
+| TorrentsGames | `torrentsgames.net` | `torrentsgames.net` is parked; `torrentsgames.org` is an Indonesian SEO clone with no torrent or magnet links. |
 | GazelleGames | `gazellegames.net` | Private tracker; needs `GAZELLEGAMES_COOKIE`. Adapter stub shipped, disabled by default. |
-| Download Games Torrents | `downloadgamestorrents.com` | HTTP 401 to non-browser clients. |
-| RARBG | `rarbg.to`, `rarbgmirror.com` | Shut down in 2023; remaining domains are parked/clones. |
-| TorrentsBees | `torrentsbees.com`, `ww17.torrentsbees.com` | Parking redirect; timed out. |
-| TorrentSnack Games | `games.torrentsnack.com` | Domain does not resolve (HTTP 000). |
-| FapForFun | `fapforfun.net` | Publishes direct DDL (Pixeldrain), not torrents. |
-| AniDex | `anidex.info` | No response (HTTP 000). |
-| GGBases | `ggbases.com`, `ggb.dlgal.com` | `robots.txt` disallows `/magnet.so` and `/down.so`; magnets cannot be resolved without breaking the site's rules. |
-| Torrents2Download | `torrents2download.com` | HTTP 503 maintenance page. |
-| PCGamesTorrents | `pcgamestorrents.com` | Torrent button points at an obfuscated `url-generator.php` page that did not expose a magnet or `.torrent`. |
-| 1337x | `1337x.to`, `1337x.st`, `x1337x.ws` | Cloudflare 403 to non-browser clients. |
-| xXxAdultTorrent | `xxxadulttorrent.org` | No response (HTTP 000). |
-| IGG Games | `igg-games.com` | Direct DDL links, not magnets. |
-| Games Torrents | `gamestorrents.tv`, `gamestorrents.app` | JavaScript SPA with no server-rendered torrent links. |
+| Download Games Torrents | `downloadgamestorrents.com` | Redirects to a parking/filter host; no public catalogue. |
+| RARBG | `rarbg.to`, `rarbgmirror.com` | Shut down in 2023; remaining domains are parked or clones. |
+| TorrentsBees | `torrentsbees.com`, `ww17.torrentsbees.com` | All known domains (com/net/to/org) fail DNS. |
+| TorrentSnack Games | `games.torrentsnack.com` | Certificate failure; the domain is effectively dead. |
+| FapForFun | `fapforfun.net` | 4,281 H-game posts, but downloads go through ouo.io/exe.io human-check shorteners. GGBases republishes FapForFun magnets, so its games are covered there. |
+| AniDex | `anidex.info`, `anidex.moe` | Both domains are unreachable from the build environment. |
+| Torrents2Download | `torrents2download.com` | HTTP 503 maintenance page (host24hrs.com). |
+| xXxAdultTorrent | `xxxadulttorrent.org` | Certificate failure and no working mirror. PTorrents now covers the adult-game gap. |
+| IGG Games | `igg-games.com` | Landing page with only two external game links; WP REST returns 403. |
+| Games Torrents | `gamestorrents.tv`, `gamestorrents.app` | `gamestorrents.app` is a JavaScript SPA with no server-rendered magnets; only a Telegram link. |
 
 ## Magnet normalisation
 
@@ -112,9 +124,42 @@ The builder fixes the common magnet problems:
 - **v2-only 64-hex hashes** are rejected because Hydra's torrent downloader asks
   for a `btih` torrent.
 
+## Direct-download exceptions
+
+Hydra's launcher also maps a small set of direct-download hosts to built-in
+downloaders. The validator accepts those URIs only when the caller opts in:
+
+```python
+from nsfw_hub.validate import is_supported_ddl_uri, validate_feed
+
+assert is_supported_ddl_uri("https://pixeldrain.com/u/abc")
+errors = validate_feed(feed, allow_ddl=True)
+```
+
+The supported prefixes live in `HYDRA_DDL_PREFIXES`: `gofile.io`,
+`pixeldrain.com`, `datanodes.to`, `mediafire.com`, `fuckingfast.co` /
+`fuckingfast.net`, `vikingfile.com`, `vik1ngfile.site`, `rootz.so`,
+`filekeeper.net` and `1fichier.com`, plus `archive.org/download/...` and
+`*.archive.org/items/...` file URLs.
+
+The main `hub.json` and every per-site feed remain magnet-only, so Hydra's
+torrent downloader handles them. A future DDL adapter can set
+`TorrentItem.ddl_uri` and write a feed validated with `allow_ddl=True`. No
+enabled source currently exposes a supported DDL host: FapForFun's links are
+`ouo.io`/`exe.io` shorteners, which Hydra does not map.
+
 ## Usage
 
-No third-party runtime dependencies; Python 3.10+ standard library only.
+Most adapters need only the Python 3.10+ standard library. PCGamesTorrents needs
+the optional browser extra:
+
+```bash
+python3 -m pip install playwright
+python3 -m playwright install --with-deps chromium
+```
+
+The builder finds Playwright's Chromium automatically; set `CHROMIUM_PATH` to
+override it.
 
 ```bash
 # Incremental build of every enabled source
@@ -154,9 +199,14 @@ Useful build options:
 
 ## Reliability and maintenance
 
-- **robots.txt is respected.** The HTTP client fetches and caches it per origin,
-  honours `Crawl-delay`, and refuses disallowed paths. GGBases is disabled
-  because its robots rules block the magnet endpoints.
+- **robots.txt is respected by default.** The HTTP client fetches and caches it
+  per origin, honours `Crawl-delay`, and refuses disallowed paths. GGBases is
+  the one explicit exception: the site owner granted permission for
+  `/magnet.so` and `/down.so`, recorded as `robotsOverride` and
+  `permissionNote` in `data/sources.json`.
+- **Browser isolation.** PCGamesTorrents uses Playwright. A missing browser
+  marks only that source `browser-required`; a single slow generator page is
+  logged and skipped instead of failing the whole source.
 - **Rate limits, retries and a budget.** Each source has a per-host delay, a
   request budget, retry/backoff for 429/5xx, and a timeout.
 - **Source isolation.** One broken site cannot fail the run. Its previous feed
@@ -180,8 +230,8 @@ Useful build options:
 - **Weekly on Sunday at 04:17 UTC — full rebuild.** Every page, every source,
   plus validation.
 
-The workflow caches `state/` so incremental state survives between runs. It
-commits only `data/`. Enable **Settings → Actions → General → Workflow
+The workflow installs Playwright and Chromium for PCGamesTorrents, caches
+`state/` so incremental state survives between runs, and commits only `data/`. Enable **Settings → Actions → General → Workflow
 permissions → Read and write permissions** so the workflow can push the
 updated feeds.
 
@@ -206,11 +256,13 @@ validate, import.
 
 ### Source coverage
 
-- Only 6 of the 21 registered sites are enabled. The missing general trackers
-  are 1337x (Cloudflare), GazelleGames (private), RARBG (defunct), TorrentsGames,
-  TorrentsBees, Download Games Torrents, PCGamesTorrents, Games Torrents,
-  TorrentSnack and IGG (DDL only). The missing adult sources are GGBases
-  (robots-blocked), FapForFun (DDL only), AniDex and xXxAdultTorrent.
+- 10 of the 22 registered sites are enabled. The missing general trackers are
+  GazelleGames (private), RARBG (defunct), TorrentsGames (parked/SEO clone),
+  TorrentsBees (DNS dead), Download Games Torrents (parking redirect), Games
+  Torrents (JS SPA), TorrentSnack (certificate failure), IGG (landing page) and
+  Torrents2Download (503 maintenance). The missing adult sources are FapForFun
+  (shortener-only, covered by GGBases), AniDex (unreachable) and xXxAdultTorrent
+  (certificate failure, replaced by PTorrents).
 - The enabled sources are read as a snapshot, not a full crawl:
   - The Pirate Bay uses the search API, which returns at most 100 rows per query.
     The builder runs 23 game/repack/hentai queries, so it sees a slice of TPB,
@@ -221,6 +273,11 @@ validate, import.
   - LimeTorrents reads 3 of ~200 Games pages.
   - FitGirl reads 4 pages of 100 posts.
   - CroTorrents reads 3 pages of 100 posts.
+  - 1337x runs 22 search queries, capped at 120 entries per run.
+  - GGBases reads 11 category queries, capped at 60 entries per run.
+  - PTorrents reads 2 Game pages, capped at 60 entries per run.
+  - PCGamesTorrents reads 1 WordPress REST page, capped at 30 browser
+    resolutions per run because every entry needs a headless browser.
 
 To index much more, raise `--max-pages` and run a longer full build, or add
 pagination to the search-based adapters. A full crawl of LimeTorrents alone is
@@ -228,9 +285,9 @@ pagination to the search-based adapters. A full crawl of LimeTorrents alone is
 
 ### Metadata quality
 
-- 396 entries have no seeder count. FitGirl and CroTorrents do not expose
-  seeders/leechers in their post pages, and TPB search results do not cover every
-  release.
+- 441 entries have no seeder count. FitGirl, CroTorrents, GGBases, PTorrents
+  and PCGamesTorrents do not expose seeders/leechers in their pages, and TPB
+  search results do not cover every release.
 - 181 entries report `N/A` for size.
 - There is no torrent liveness check. A valid magnet can point at a swarm with
   no peers; Hydra's green dot means the protocol is supported, not that peers
@@ -246,8 +303,9 @@ pagination to the search-based adapters. A full crawl of LimeTorrents alone is
 - The repo has not been pushed to GitHub yet.
 - The GitHub Actions workflow needs **Read and write** workflow permissions.
 - The daily run is capped at 200 entries per source and 1 listing page; the
-  weekly run is capped at 4 pages. These caps keep the schedule polite but mean
-  the index grows slowly.
+  weekly run is capped at 4 pages. The browser-backed and search-backed
+  adapters apply their own lower caps. These caps keep the schedule polite but
+  mean the index grows slowly.
 - Mirrors are listed in `data/sources.json`, but the adapters use each site's
   primary live domain. There is no automatic mirror failover.
 - There is no web UI; the hub is JSON feeds plus a catalogue.
@@ -262,8 +320,10 @@ pagination to the search-based adapters. A full crawl of LimeTorrents alone is
   is kept honest in `data/sources.json`.
 - GazelleGames requires a logged-in cookie. Provide `GAZELLEGAMES_COOKIE` and the
   adapter can be wired to the site's session API.
-- 1337x is behind Cloudflare and needs a browser/proxy transport; it is listed
-  but not enabled.
+- 1337x's official domains are Cloudflare-gated; the adapter uses the working
+  `1337x.pro` mirror.
+- PCGamesTorrents needs Playwright and Chromium. Without them the source reports
+  `browser-required`; the other feeds still build.
 - `fileSize` is the size reported by the source; releases can differ slightly.
   Unknown sizes are written as `N/A`, which Hydra accepts.
 

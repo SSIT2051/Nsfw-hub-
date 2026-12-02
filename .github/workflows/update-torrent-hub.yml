@@ -45,6 +45,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install the headless browser
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+
       - name: Restore incremental state
         uses: actions/cache@v4
         with:

@@ -1,6 +1,11 @@
 import pytest
 
-from nsfw_hub.validate import FeedValidationError, assert_feed_sane, validate_feed
+from nsfw_hub.validate import (
+    FeedValidationError,
+    assert_feed_sane,
+    is_supported_ddl_uri,
+    validate_feed,
+)
 
 VALID_MAGNET = "magnet:?xt=urn:btih:" + "a" * 40
 
@@ -52,3 +57,18 @@ def test_shrink_guard():
         assert_feed_sane(1, 100, full=False, force=False, min_ratio=0.7)
     assert_feed_sane(1, 100, full=False, force=True, min_ratio=0.7)
     assert_feed_sane(1, 100, full=True, force=False, min_ratio=0.7)
+
+
+def test_supported_ddl_hosts():
+    assert is_supported_ddl_uri("https://pixeldrain.com/u/abc")
+    assert is_supported_ddl_uri("https://gofile.io/d/abc")
+    assert is_supported_ddl_uri("https://www.mediafire.com/file/abc/game.zip")
+    assert is_supported_ddl_uri("https://archive.org/download/item/game.zip")
+    assert not is_supported_ddl_uri("https://example.test/game.zip")
+    assert not is_supported_ddl_uri(VALID_MAGNET)
+
+
+def test_ddl_uri_requires_explicit_exception():
+    feed = _feed("https://pixeldrain.com/u/abc")
+    assert any("not a magnet" in error for error in validate_feed(feed))
+    assert validate_feed(feed, allow_ddl=True) == []

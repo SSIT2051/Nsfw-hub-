@@ -7,9 +7,13 @@ from .base import BaseAdapter, FetchContext
 from .crotorrents import CroTorrentsAdapter
 from .fitgirl import FitGirlAdapter
 from .gazellegames import GazelleGamesAdapter
+from .ggbases import GGBasesAdapter
 from .limetorrents import LimeTorrentsAdapter
+from .pcgamestorrents import PCGamesTorrentsAdapter
+from .ptorrents import PTorrentsAdapter
 from .sukebei import SukebeiAdapter
 from .tokyotosho import TokyoToshoAdapter
+from .x1337 import X1337Adapter
 
 ADAPTERS: dict[str, type[BaseAdapter]] = {
     "apibay": APIBayAdapter,
@@ -19,6 +23,10 @@ ADAPTERS: dict[str, type[BaseAdapter]] = {
     "fitgirl": FitGirlAdapter,
     "crotorrents": CroTorrentsAdapter,
     "gazellegames": GazelleGamesAdapter,
+    "ggbases": GGBasesAdapter,
+    "pcgamestorrents": PCGamesTorrentsAdapter,
+    "ptorrents": PTorrentsAdapter,
+    "1337x": X1337Adapter,
 }
 
 

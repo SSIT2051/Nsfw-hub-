@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import http.cookiejar
 import json
 import random
 import subprocess
@@ -13,8 +14,8 @@ import zlib
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.parse import urlencode, urlsplit
+from urllib.request import HTTPCookieProcessor, Request, build_opener
 from urllib.robotparser import RobotFileParser
 
 from .config import DEFAULT_RETRIES, DEFAULT_TIMEOUT, USER_AGENT
@@ -62,6 +63,7 @@ class HttpClient:
         budget: int = 400,
         transport: str = "urllib",
         respect_robots: bool = True,
+        robots_override: bool = False,
         verbose: bool = False,
     ) -> None:
         self.user_agent = user_agent
@@ -71,7 +73,12 @@ class HttpClient:
         self.budget = budget
         self.transport = transport
         self.respect_robots = respect_robots
+        # Explicit, per-source opt-in for a site whose owner has granted
+        # permission (recorded in the registry's permission_note).
+        self.robots_override = robots_override
         self.verbose = verbose
+        self._cookies = http.cookiejar.CookieJar()
+        self._opener = build_opener(HTTPCookieProcessor(self._cookies))
 
         self.requests = 0
         self._lock = threading.Lock()
@@ -111,6 +118,32 @@ class HttpClient:
     def get_bytes(self, url: str, **kwargs: Any) -> bytes:
         return self.get(url, **kwargs).content
 
+    def post_form(
+        self,
+        url: str,
+        form: dict[str, Any] | None = None,
+        *,
+        headers: dict[str, str] | None = None,
+        timeout: int | None = None,
+        retries: int | None = None,
+        transport: str | None = None,
+        check_robots: bool = True,
+        cookie: str | None = None,
+    ) -> Response:
+        body = urlencode(form or {}).encode("utf-8")
+        merged = {"Content-Type": "application/x-www-form-urlencoded", **(headers or {})}
+        return self._request(
+            "POST",
+            url,
+            data=body,
+            headers=merged,
+            timeout=timeout,
+            retries=retries,
+            transport=transport,
+            check_robots=check_robots,
+            cookie=cookie,
+        )
+
     def post_json(
         self,
         url: str,
@@ -139,7 +172,7 @@ class HttpClient:
         return response.json()
 
     def can_fetch(self, url: str) -> bool:
-        if not self.respect_robots:
+        if not self.respect_robots or self.robots_override:
             return True
         origin = _origin(url)
         if origin in self._robots_disallow_all:
@@ -210,7 +243,7 @@ class HttpClient:
         lock = self._host_locks.setdefault(host, threading.Lock())
         with lock:
             interval = self.rate_limit
-            if self.respect_robots:
+            if self.respect_robots and not self.robots_override:
                 parser = self._robots_for(_origin(url))
                 if parser is not None:
                     try:
@@ -278,7 +311,7 @@ class HttpClient:
 
         request = Request(url, data=data, headers=merged, method=method)
         try:
-            with urlopen(request, timeout=timeout or self.timeout) as response:
+            with self._opener.open(request, timeout=timeout or self.timeout) as response:
                 raw = response.read()
                 encoding = (response.headers.get("Content-Encoding") or "").lower()
                 if encoding == "gzip":
