@@ -61,6 +61,20 @@ SOURCES: tuple[SourceSpec, ...] = (
         "the builder uses the published info-hash instead of the .torrent URL.",
     ),
     SourceSpec(
+        slug="nyaa",
+        name="Nyaa Games",
+        homepage="https://nyaa.si/",
+        mirrors=["https://nyaa.si/"],
+        kind="general",
+        adapter="nyaa",
+        priority=68,
+        rate_limit=5.0,
+        max_pages=1,
+        budget=120,
+        notes="SFW Software - Games category via RSS. The adapter uses the "
+        "published info-hash and never touches /download.",
+    ),
+    SourceSpec(
         slug="limetorrents",
         name="LimeTorrents",
         homepage="https://www.limetorrents.fun/",
@@ -298,10 +312,17 @@ SOURCES: tuple[SourceSpec, ...] = (
         homepage="https://igg-games.com/",
         mirrors=["https://igg-games.com/"],
         kind="general",
-        adapter=None,
-        enabled=False,
-        notes="The homepage is a landing page with only two external game "
-        "links and WP REST returns 403. No verified catalogue was reachable.",
+        adapter="igg",
+        enabled=True,
+        requires_browser=True,
+        ddl=True,
+        priority=65,
+        rate_limit=1.0,
+        max_pages=1,
+        budget=200,
+        notes="WordPress game posts with bluemediafiles generators. A headless "
+        "Chromium resolves GoFile/1Fichier links, which are emitted in the "
+        "separate DDL feed because they are not magnets.",
     ),
     SourceSpec(
         slug="gamestorrents",

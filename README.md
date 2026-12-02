@@ -2,18 +2,19 @@
 
 A reproducible builder for [Hydra Launcher](https://hydralauncher.gg/) download
 sources that index game torrents from several public trackers. It normalises
-every result into a valid `magnet:` URI, writes one strict Hydra feed per site,
-and also writes a combined hub feed.
+torrent results into valid `magnet:` URIs, writes one strict Hydra feed per
+site, and also writes a combined hub feed.
 
 The important Hydra detail: **Hydra only enables its torrent downloader for URIs
 that start with `magnet:`** (`getDownloadersForUri` in the launcher). A plain
-`.torrent` URL produces no downloader. This builder therefore converts every
+`.torrent` URL produces no downloader. The torrent feeds therefore convert every
 result to a magnet, including `.torrent`-only sources (bencode decode → SHA-1 of
 the raw `info` dictionary) and sources that publish 32-character base32
-info-hashes.
+info-hashes. IGG publishes direct-download links instead, so it is written to a
+separate `data/ddl.json` feed whose `uris` use Hydra-supported DDL hosts.
 
-PCGamesTorrents needs the optional Playwright browser (see Usage). Every other
-adapter uses the Python standard library.
+PCGamesTorrents and IGG need the optional Playwright browser (see Usage). Every
+other adapter uses the Python standard library.
 
 ## What you get
 
@@ -22,32 +23,36 @@ adapter uses the Python standard library.
 | `data/hub.json` | Combined feed: every torrent, de-duplicated by info-hash. Add this to Hydra for everything. |
 | `data/sources/<site>.json` | One feed per site. Add only the sites you want; this is the source-selection mechanism. |
 | `data/hub-labeled.json` | Combined feed with `[Site A, Site B]` appended to titles so the source is visible in one list. |
-| `data/catalog.json` | Rich catalogue: title, source(s), page URL, info-hash, seeders, leechers, trackers, size, date. |
+| `data/ddl.json` | Separate direct-download feed for Hydra-supported DDL hosts (currently IGG → GoFile/1Fichier). |
+| `data/ddl-labeled.json` | DDL feed with the source name appended to each title. |
+| `data/catalog.json` | Rich catalogue: title, source(s), page URL, info-hash, DDL URI, seeders, leechers, trackers, size, date. |
 | `data/sources.json` | Registry of every listed site: mirrors, kind, enabled/disabled, status, entry count, reason. |
 | `data/meta/<site>.json` | Rich per-source records kept so incremental runs do not lose seeders, category, page URL or trackers. Not a Hydra feed. |
 | `data/health.json` | Last homepage probe for every registered site (written by `health`). |
 
 Every Hydra feed contains exactly the two top-level fields Hydra expects
 (`name`, `downloads`) and exactly the four required entry fields (`title`,
-`uris`, `uploadDate`, `fileSize`). `uris` is always a magnet.
+`uris`, `uploadDate`, `fileSize`). The torrent feeds use magnets; `ddl.json`
+uses only the DDL hosts listed in `HYDRA_DDL_PREFIXES`.
 
 ## Current snapshot (2026-12-02)
 
 | Metric | Value |
 | --- | --- |
-| Torrent entries | 2,375 |
-| Distinct game keys | 2,245 |
-| General entries | 534 |
-| Adult entries | 320 |
+| Torrent entries | 2,495 |
+| Distinct game keys | 2,364 |
+| General entries | 1,908 |
+| Adult entries | 587 |
 | The Pirate Bay (general + adult) | 1,521 |
-| With seeders reported | 1,934 |
-| With at least one seeder | 1,524 |
+| With seeders reported | 2,054 |
+| With at least one seeder | 1,611 |
 | Entries with `N/A` size | 181 |
 | Torrents mirrored on 2+ sources | 222 |
+| Direct-download entries | 15 |
 
 Per source: The Pirate Bay 1,521; FitGirl 315; CroTorrents 291; Sukebei 205;
-LimeTorrents 113; Tokyo Toshokan 75; 1337x 20; GGBases 20; PTorrents 20;
-PCGamesTorrents 20.
+Nyaa Games 120; LimeTorrents 113; Tokyo Toshokan 75; 1337x 20; GGBases 20;
+PTorrents 20; PCGamesTorrents 20; IGG Games 15 direct-download entries.
 
 This is a snapshot of the pages the builder currently reads, not a full crawl of
 every site. The gaps section below explains what is still missing.
@@ -64,8 +69,11 @@ torrent site:
 2. For adult games, use `data/sources/ptorrents.json`,
    `data/sources/ggbases.json`, `data/sources/sukebei.json` or
    `data/sources/tokyotosho.json` as separate choices.
-3. Or add `data/hub.json` for the combined list.
-4. Or add `data/hub-labeled.json` if they want one list where each title shows
+3. For general games, `data/sources/nyaa.json` is another selectable tracker.
+4. For direct downloads, add `data/ddl.json` (IGG → GoFile/1Fichier); it is
+   separate because Hydra handles those hosts with a different downloader.
+5. Or add `data/hub.json` for the combined torrent list.
+6. Or add `data/hub-labeled.json` if they want one list where each title shows
    which site(s) it came from.
 
 `data/sources.json` lists every site's mirrors and current status, so the hub
@@ -82,6 +90,7 @@ shows every site carrying the same game.
 | The Pirate Bay | general + adult | APIBay JSON API, Games (400) and Porn (500) | `thepiratebay.org`, `thepiratebay3.org`, `apibay.org` |
 | Tokyo Toshokan | adult | HTML, Hentai (Games) category (`?cat=14`) | `tokyotosho.info`, `tokyotosho.se`, `tokyo-tosho.net` |
 | Sukebei Nyaa | adult | RSS search; uses `nyaa:infoHash`, never `/download` | `sukebei.nyaa.si` |
+| Nyaa Games | general | `Software - Games` RSS; uses `nyaa:infoHash` | `nyaa.si` |
 | LimeTorrents | general | Games listing + detail-page magnets | `limetorrents.fun`, `limetorrents.info`, `limetorrents.zone` |
 | FitGirl Repacks | general | WordPress REST API; magnets in posts | `fitgirl-repacks.site` |
 | CroTorrents | general | WordPress REST API; magnets in posts | `crotorrents.com` |
@@ -89,6 +98,7 @@ shows every site carrying the same game.
 | GGBases | adult | Owner-permitted robots override; `view.so` → `magnet.so` → hash JSON | `ggbases.com`, `ggb.dlgal.com` |
 | PTorrents | adult | Game catalogue → `/dl.php` → `.torrent` → magnet | `ptorrents.com` |
 | PCGamesTorrents | general | WordPress REST + headless Chromium generator | `pcgamestorrents.com` |
+| IGG Games | general / DDL | WordPress posts + headless Chromium generator → GoFile/1Fichier; written to `ddl.json` | `igg-games.com` |
 
 ### Listed but disabled (with the reason)
 
@@ -99,13 +109,12 @@ shows every site carrying the same game.
 | Download Games Torrents | `downloadgamestorrents.com` | Redirects to a parking/filter host; no public catalogue. |
 | RARBG | `rarbg.to`, `rarbgmirror.com` | Shut down in 2023; remaining domains are parked or clones. |
 | TorrentsBees | `torrentsbees.com`, `ww17.torrentsbees.com` | All known domains (com/net/to/org) fail DNS. |
-| TorrentSnack Games | `games.torrentsnack.com` | Certificate failure; the domain is effectively dead. |
+| TorrentSnack Games | `games.torrentsnack.com` | The domain now serves a JavaScript anti-bot challenge with no game catalogue. |
 | FapForFun | `fapforfun.net` | 4,281 H-game posts, but downloads go through ouo.io/exe.io human-check shorteners. GGBases republishes FapForFun magnets, so its games are covered there. |
 | AniDex | `anidex.info`, `anidex.moe` | Both domains are unreachable from the build environment. |
 | Torrents2Download | `torrents2download.com` | HTTP 503 maintenance page (host24hrs.com). |
 | xXxAdultTorrent | `xxxadulttorrent.org` | Certificate failure and no working mirror. PTorrents now covers the adult-game gap. |
-| IGG Games | `igg-games.com` | Landing page with only two external game links; WP REST returns 403. |
-| Games Torrents | `gamestorrents.tv`, `gamestorrents.app` | `gamestorrents.app` is a JavaScript SPA with no server-rendered magnets; only a Telegram link. |
+| Games Torrents | `gamestorrents.tv`, `gamestorrents.app` | `gamestorrents.app` is a JavaScript SPA; its `/en/download/<hash>/` links require a Cloudflare Turnstile check before returning a `.torrent`. |
 
 ## Magnet normalisation
 
@@ -142,16 +151,21 @@ The supported prefixes live in `HYDRA_DDL_PREFIXES`: `gofile.io`,
 `filekeeper.net` and `1fichier.com`, plus `archive.org/download/...` and
 `*.archive.org/items/...` file URLs.
 
-The main `hub.json` and every per-site feed remain magnet-only, so Hydra's
-torrent downloader handles them. A future DDL adapter can set
-`TorrentItem.ddl_uri` and write a feed validated with `allow_ddl=True`. No
-enabled source currently exposes a supported DDL host: FapForFun's links are
-`ouo.io`/`exe.io` shorteners, which Hydra does not map.
+The main `hub.json`, `hub-labeled.json` and every torrent per-site feed remain
+magnet-only, so Hydra's torrent downloader handles them. IGG Games is an enabled
+DDL source: its WordPress posts link to a `bluemediafiles` generator, a headless
+Chromium waits out the five-second countdown, and the redirect is stored only if
+it lands on GoFile or 1Fichier. Those entries are written to `data/ddl.json`,
+`data/ddl-labeled.json` and `data/sources/igg.json`; they are deliberately kept
+out of `hub.json` so a torrent-only client is not handed a DDL URI.
+
+FapForFun's links are `ouo.io`/`exe.io` shorteners, which Hydra does not map, so
+that source stays disabled; GGBases republishes its magnets.
 
 ## Usage
 
-Most adapters need only the Python 3.10+ standard library. PCGamesTorrents needs
-the optional browser extra:
+Most adapters need only the Python 3.10+ standard library. PCGamesTorrents and
+IGG need the optional browser extra:
 
 ```bash
 python3 -m pip install playwright
@@ -204,9 +218,9 @@ Useful build options:
   the one explicit exception: the site owner granted permission for
   `/magnet.so` and `/down.so`, recorded as `robotsOverride` and
   `permissionNote` in `data/sources.json`.
-- **Browser isolation.** PCGamesTorrents uses Playwright. A missing browser
-  marks only that source `browser-required`; a single slow generator page is
-  logged and skipped instead of failing the whole source.
+- **Browser isolation.** PCGamesTorrents and IGG use Playwright. A missing
+  browser marks only that source `browser-required`; a single slow generator
+  page is logged and skipped instead of failing the whole source.
 - **Rate limits, retries and a budget.** Each source has a per-host delay, a
   request budget, retry/backoff for 429/5xx, and a timeout.
 - **Source isolation.** One broken site cannot fail the run. Its previous feed
@@ -230,7 +244,7 @@ Useful build options:
 - **Weekly on Sunday at 04:17 UTC — full rebuild.** Every page, every source,
   plus validation.
 
-The workflow installs Playwright and Chromium for PCGamesTorrents, caches
+The workflow installs Playwright and Chromium for PCGamesTorrents and IGG, caches
 `state/` so incremental state survives between runs, and commits only `data/`. Enable **Settings → Actions → General → Workflow
 permissions → Read and write permissions** so the workflow can push the
 updated feeds.
@@ -249,6 +263,12 @@ Per-site example:
 https://raw.githubusercontent.com/SSIT2051/Nsfw-hub-/main/data/sources/fitgirl.json
 ```
 
+Direct-download feed:
+
+```text
+https://raw.githubusercontent.com/SSIT2051/Nsfw-hub-/main/data/ddl.json
+```
+
 In Hydra: **Settings → Download Sources → Add Download Source**, paste the URL,
 validate, import.
 
@@ -256,13 +276,14 @@ validate, import.
 
 ### Source coverage
 
-- 10 of the 22 registered sites are enabled. The missing general trackers are
+- 12 of the 23 registered sites are enabled. The missing general trackers are
   GazelleGames (private), RARBG (defunct), TorrentsGames (parked/SEO clone),
   TorrentsBees (DNS dead), Download Games Torrents (parking redirect), Games
-  Torrents (JS SPA), TorrentSnack (certificate failure), IGG (landing page) and
+  Torrents (Turnstile-gated downloads), TorrentSnack (anti-bot challenge) and
   Torrents2Download (503 maintenance). The missing adult sources are FapForFun
   (shortener-only, covered by GGBases), AniDex (unreachable) and xXxAdultTorrent
-  (certificate failure, replaced by PTorrents).
+  (dead). IGG is now enabled as a DDL source, and Nyaa Games adds a second
+  general RSS tracker.
 - The enabled sources are read as a snapshot, not a full crawl:
   - The Pirate Bay uses the search API, which returns at most 100 rows per query.
     The builder runs 23 game/repack/hentai queries, so it sees a slice of TPB,
@@ -276,8 +297,11 @@ validate, import.
   - 1337x runs 22 search queries, capped at 120 entries per run.
   - GGBases reads 11 category queries, capped at 60 entries per run.
   - PTorrents reads 2 Game pages, capped at 60 entries per run.
+  - Nyaa reads the `Software - Games` RSS until it has 120 unique magnets.
   - PCGamesTorrents reads 1 WordPress REST page, capped at 30 browser
     resolutions per run because every entry needs a headless browser.
+  - IGG reads 21 game posts and resolves at most 15 GoFile/1Fichier links per
+    run because every DDL entry needs a five-second browser countdown.
 
 To index much more, raise `--max-pages` and run a longer full build, or add
 pagination to the search-based adapters. A full crawl of LimeTorrents alone is
@@ -285,14 +309,14 @@ pagination to the search-based adapters. A full crawl of LimeTorrents alone is
 
 ### Metadata quality
 
-- 441 entries have no seeder count. FitGirl, CroTorrents, GGBases, PTorrents
-  and PCGamesTorrents do not expose seeders/leechers in their pages, and TPB
-  search results do not cover every release.
+- 441 torrent entries have no seeder count. FitGirl, CroTorrents, GGBases,
+  PTorrents and PCGamesTorrents do not expose seeders/leechers in their pages,
+  and TPB search results do not cover every release.
 - 181 entries report `N/A` for size.
 - There is no torrent liveness check. A valid magnet can point at a swarm with
   no peers; Hydra's green dot means the protocol is supported, not that peers
   exist.
-- Title matching is fuzzy. `matchKey` groups 77 games with more than one
+- Title matching is fuzzy. `matchKey` groups 79 games with more than one
   torrent, but editions such as "Game", "Game Deluxe Edition" and "Game
   Repack" can still be separate keys.
 - Dates for LimeTorrents are derived from relative text ("48 minutes ago") when
@@ -315,15 +339,18 @@ pagination to the search-based adapters. A full crawl of LimeTorrents alone is
 - Torrents are community content. A torrent can be dead even when its magnet is
   valid; Hydra's green dot means the hoster/protocol is supported, not that peers
   exist.
-- The enabled sources are the ones that were reachable and publish magnets
-  without authentication or a robots violation at build time. The disabled list
-  is kept honest in `data/sources.json`.
+- The enabled sources are the ones that were reachable and publish magnets or
+  supported DDL links without authentication or a robots violation at build
+  time. The disabled list is kept honest in `data/sources.json`.
 - GazelleGames requires a logged-in cookie. Provide `GAZELLEGAMES_COOKIE` and the
   adapter can be wired to the site's session API.
 - 1337x's official domains are Cloudflare-gated; the adapter uses the working
   `1337x.pro` mirror.
-- PCGamesTorrents needs Playwright and Chromium. Without them the source reports
-  `browser-required`; the other feeds still build.
+- PCGamesTorrents and IGG need Playwright and Chromium. Without them those
+  sources report `browser-required`; the other feeds still build.
+- IGG's DDL links point at GoFile/1Fichier. Hydra supports those hosts, but they
+  are not torrents: the file is downloaded by Hydra's host-specific downloader,
+  not by its BitTorrent client.
 - `fileSize` is the size reported by the source; releases can differ slightly.
   Unknown sizes are written as `N/A`, which Hydra accepts.
 

@@ -14,6 +14,8 @@ from .adapters.base import FetchContext
 from .browser import BrowserUnavailable
 from .config import (
     CATALOG,
+    DDL_FEED,
+    DDL_LABELED_FEED,
     DEFAULT_OUTPUT_DIR,
     DEFAULT_STATE_DIR,
     DEFAULT_TIMEOUT,
@@ -39,7 +41,12 @@ from .models import SourceResult, SourceSpec, TorrentItem
 from .normalize import clean_title, is_junk_title, normalize_date, normalize_size, now_iso
 from .registry import SOURCE_BY_SLUG, SOURCES, enabled_sources, get_source, source_labels
 from .state import StateStore, atomic_write_json
-from .validate import FeedValidationError, assert_feed_sane, validate_feed
+from .validate import (
+    FeedValidationError,
+    assert_feed_sane,
+    is_supported_ddl_uri,
+    validate_feed,
+)
 
 
 @dataclass
@@ -65,6 +72,7 @@ class BuildOptions:
 class BuildReport:
     results: list[SourceResult] = field(default_factory=list)
     combined_count: int = 0
+    ddl_count: int = 0
     written: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
 
@@ -112,19 +120,31 @@ def run_build(options: BuildOptions) -> BuildReport:
 
     # A --source run updates only those feeds. Keep the other enabled sources'
     # existing feeds in the combined hub so a partial run cannot shrink it.
-    combined_pool = list(all_items)
+    torrent_pool = [item for item in all_items if item.infohash]
+    ddl_pool = [item for item in all_items if item.ddl_uri]
     if options.sources:
         selected = {result.slug for result in results}
         for spec in enabled_sources():
-            if spec.slug not in selected:
-                combined_pool.extend(load_previous_meta(options.output_dir, spec.slug))
-    combined = combine_items(combined_pool)
-    report = BuildReport(results=results, combined_count=len(combined))
+            if spec.slug in selected:
+                continue
+            previous = load_previous_meta(options.output_dir, spec.slug)
+            if spec.ddl:
+                ddl_pool.extend(previous)
+            else:
+                torrent_pool.extend(previous)
+    combined = combine_items(torrent_pool)
+    ddl_combined = dedupe_ddl(ddl_pool)
+    report = BuildReport(
+        results=results,
+        combined_count=len(combined),
+        ddl_count=len(ddl_combined),
+    )
 
     if options.dry_run:
         return report
 
     report.written.extend(_write_combined(options, combined, report.errors))
+    report.written.extend(_write_ddl(options, ddl_combined, report.errors))
     report.written.append(str(_write_sources_index(options, results)))
     return report
 
@@ -200,7 +220,7 @@ def build_source(spec: SourceSpec, options: BuildOptions) -> SourceResult:
 
     result.fetched = len(raw_items)
     result.dropped = max(0, len(raw_items) - len(new_items))
-    merged = merge_by_infohash(old_items, new_items)
+    merged = merge_items(old_items, new_items, ddl=spec.ddl)
     result.reused = max(0, len(merged) - len(new_items))
 
     if not merged:
@@ -224,7 +244,11 @@ def build_source(spec: SourceSpec, options: BuildOptions) -> SourceResult:
         return result
 
     feed = to_feed(_feed_name(spec), merged)
-    errors = validate_feed(feed, min_entries=0 if options.allow_small else MIN_FEED_ENTRIES)
+    errors = validate_feed(
+        feed,
+        min_entries=0 if options.allow_small else MIN_FEED_ENTRIES,
+        allow_ddl=spec.ddl,
+    )
     if errors:
         result.status = "invalid"
         result.error = "; ".join(errors[:5])
@@ -251,6 +275,26 @@ def normalize_items(
     for item in items:
         title = clean_title(item.title)
         if not title or is_junk_title(title):
+            continue
+
+        if spec.ddl:
+            if not item.ddl_uri or not is_supported_ddl_uri(item.ddl_uri):
+                continue
+            if item.ddl_uri in seen:
+                continue
+            seen.add(item.ddl_uri)
+            item.title = title
+            item.source = spec.slug
+            item.magnet = None
+            item.infohash = None
+            item.trackers = []
+            item.file_size = normalize_size(item.file_size)
+            item.upload_date = normalize_date(item.upload_date)
+            item.seeders = _int_or_none(item.seeders)
+            item.leechers = _int_or_none(item.leechers)
+            if not item.page_url:
+                item.page_url = spec.homepage
+            out.append(item)
             continue
 
         magnet = item.magnet
@@ -297,7 +341,7 @@ def load_previous_meta(output_dir: Path, slug: str) -> list[TorrentItem]:
     if not isinstance(raw, list):
         return load_previous_feed(output_dir, slug)
     items = [TorrentItem.from_dict(entry) for entry in raw]
-    return [item for item in items if item is not None and item.infohash]
+    return [item for item in items if item is not None and (item.infohash or item.ddl_uri)]
 
 
 def write_meta(output_dir: Path, slug: str, items: list[TorrentItem]) -> None:
@@ -324,14 +368,15 @@ def load_previous_feed(output_dir: Path, slug: str) -> list[TorrentItem]:
             continue
         uri = uris[0]
         infohash = infohash_from_magnet(uri)
-        if not infohash:
+        if not infohash and not is_supported_ddl_uri(uri):
             continue
         items.append(
             TorrentItem(
                 title=str(entry.get("title") or ""),
                 page_url="",
                 source=slug,
-                magnet=uri,
+                magnet=uri if infohash else None,
+                ddl_uri=None if infohash else uri,
                 file_size=str(entry.get("fileSize") or "N/A"),
                 upload_date=str(entry.get("uploadDate") or now_iso()),
                 infohash=infohash,
@@ -340,15 +385,29 @@ def load_previous_feed(output_dir: Path, slug: str) -> list[TorrentItem]:
     return items
 
 
-def merge_by_infohash(old: list[TorrentItem], new: list[TorrentItem]) -> list[TorrentItem]:
+def merge_items(
+    old: list[TorrentItem], new: list[TorrentItem], *, ddl: bool = False
+) -> list[TorrentItem]:
     merged: dict[str, TorrentItem] = {}
-    for item in old:
-        if item.infohash:
-            merged[item.infohash] = item
-    for item in new:
-        if item.infohash:
-            merged[item.infohash] = item
+    for item in old + new:
+        key = item.ddl_uri if ddl else item.infohash
+        if key:
+            merged[key] = item
     return list(merged.values())
+
+
+def merge_by_infohash(
+    old: list[TorrentItem], new: list[TorrentItem]
+) -> list[TorrentItem]:
+    return merge_items(old, new, ddl=False)
+
+
+def dedupe_ddl(items: Iterable[TorrentItem]) -> list[TorrentItem]:
+    best: dict[str, TorrentItem] = {}
+    for item in items:
+        if item.ddl_uri:
+            best[item.ddl_uri] = item
+    return list(best.values())
 
 
 def _write_combined(options: BuildOptions, combined: list[TorrentItem], errors: list[str]) -> list[str]:
@@ -381,6 +440,38 @@ def _write_combined(options: BuildOptions, combined: list[TorrentItem], errors: 
     return written
 
 
+def _write_ddl(
+    options: BuildOptions, items: list[TorrentItem], errors: list[str]
+) -> list[str]:
+    if not items:
+        return []
+    written: list[str] = []
+    output = Path(options.output_dir)
+    min_entries = 0 if options.allow_small else MIN_FEED_ENTRIES
+    feed = to_feed("NSFW Torrent Hub — Direct Downloads", items)
+    feed_errors = validate_feed(feed, min_entries=min_entries, allow_ddl=True)
+    if feed_errors:
+        errors.append("ddl.json validation failed: " + "; ".join(feed_errors[:5]))
+        return written
+    atomic_write_json(output / DDL_FEED, feed, indent=None)
+    written.append(str(output / DDL_FEED))
+
+    labeled = to_labeled_feed(
+        "NSFW Torrent Hub — Direct Downloads (labeled)",
+        items,
+        source_labels(),
+    )
+    labeled_errors = validate_feed(labeled, min_entries=min_entries, allow_ddl=True)
+    if labeled_errors:
+        errors.append(
+            "ddl-labeled.json validation failed: " + "; ".join(labeled_errors[:5])
+        )
+    else:
+        atomic_write_json(output / DDL_LABELED_FEED, labeled, indent=None)
+        written.append(str(output / DDL_LABELED_FEED))
+    return written
+
+
 def _write_sources_index(options: BuildOptions, results: list[SourceResult]) -> Path:
     by_slug = {result.slug: result for result in results}
     path = Path(options.output_dir) / SOURCES_INDEX
@@ -410,6 +501,7 @@ def _write_sources_index(options: BuildOptions, results: list[SourceResult]) -> 
             "robotsBlocked": spec.robots_blocked,
             "robotsOverride": spec.robots_override,
             "requiresBrowser": spec.requires_browser,
+            "feedType": "ddl" if spec.ddl else "torrent",
             "permissionNote": spec.permission_note,
             "priority": spec.priority,
             "notes": spec.notes,
@@ -439,6 +531,8 @@ def _write_sources_index(options: BuildOptions, results: list[SourceResult]) -> 
         "hub": {
             "feed": HUB_FEED,
             "labeledFeed": HUB_LABELED_FEED,
+            "ddlFeed": DDL_FEED,
+            "ddlLabeledFeed": DDL_LABELED_FEED,
             "catalog": CATALOG,
         },
         "sources": entries,
