@@ -1,0 +1,291 @@
+{
+  "generatedAt": "2026-12-02T18:13:18Z",
+  "sources": [
+    {
+      "slug": "apibay",
+      "name": "The Pirate Bay",
+      "homepage": "https://thepiratebay.org/",
+      "mirrors": [
+        "https://thepiratebay.org/",
+        "https://thepiratebay3.org/",
+        "https://apibay.org/"
+      ],
+      "enabled": true,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 1611,
+      "error": null
+    },
+    {
+      "slug": "tokyotosho",
+      "name": "Tokyo Toshokan",
+      "homepage": "https://www.tokyotosho.info/",
+      "mirrors": [
+        "https://www.tokyotosho.info/",
+        "https://tokyotosho.se/",
+        "https://tokyo-tosho.net/"
+      ],
+      "enabled": true,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 2157,
+      "error": null
+    },
+    {
+      "slug": "sukebei",
+      "name": "Sukebei Nyaa",
+      "homepage": "https://sukebei.nyaa.si/",
+      "mirrors": [
+        "https://sukebei.nyaa.si/"
+      ],
+      "enabled": true,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 1866,
+      "error": null
+    },
+    {
+      "slug": "limetorrents",
+      "name": "LimeTorrents",
+      "homepage": "https://www.limetorrents.fun/",
+      "mirrors": [
+        "https://www.limetorrents.fun/",
+        "https://www.limetorrents.info/",
+        "https://www.limetorrents.zone/"
+      ],
+      "enabled": true,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 193,
+      "error": null
+    },
+    {
+      "slug": "fitgirl",
+      "name": "FitGirl Repacks",
+      "homepage": "https://fitgirl-repacks.site/",
+      "mirrors": [
+        "https://fitgirl-repacks.site/"
+      ],
+      "enabled": true,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 1512,
+      "error": null
+    },
+    {
+      "slug": "crotorrents",
+      "name": "CroTorrents",
+      "homepage": "https://crotorrents.com/",
+      "mirrors": [
+        "https://crotorrents.com/"
+      ],
+      "enabled": true,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 822,
+      "error": null
+    },
+    {
+      "slug": "torrentsgames",
+      "name": "TorrentsGames",
+      "homepage": "https://torrentsgames.net/",
+      "mirrors": [
+        "https://torrentsgames.net/",
+        "https://ww38.torrentsgames.net/"
+      ],
+      "enabled": false,
+      "status": "unreachable",
+      "httpStatus": null,
+      "latencyMs": 20645,
+      "error": "GET https://torrentsgames.net/ failed: <urlopen error timed out>"
+    },
+    {
+      "slug": "gazellegames",
+      "name": "GazelleGames",
+      "homepage": "https://gazellegames.net/",
+      "mirrors": [
+        "https://gazellegames.net/"
+      ],
+      "enabled": false,
+      "status": "robots-blocked",
+      "httpStatus": null,
+      "latencyMs": 510,
+      "error": "robots.txt disallows https://gazellegames.net/"
+    },
+    {
+      "slug": "downloadgamestorrents",
+      "name": "Download Games Torrents",
+      "homepage": "https://downloadgamestorrents.com/",
+      "mirrors": [
+        "https://downloadgamestorrents.com/"
+      ],
+      "enabled": false,
+      "status": "robots-blocked",
+      "httpStatus": null,
+      "latencyMs": 174,
+      "error": "robots.txt disallows https://downloadgamestorrents.com/"
+    },
+    {
+      "slug": "rarbg",
+      "name": "RARBG",
+      "homepage": "https://rarbg.to/",
+      "mirrors": [
+        "https://rarbg.to/",
+        "https://rarbgmirror.com/"
+      ],
+      "enabled": false,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 1077,
+      "error": null
+    },
+    {
+      "slug": "torrentsbees",
+      "name": "TorrentsBees",
+      "homepage": "https://www.torrentsbees.com/",
+      "mirrors": [
+        "https://www.torrentsbees.com/",
+        "https://ww17.torrentsbees.com/"
+      ],
+      "enabled": false,
+      "status": "unreachable",
+      "httpStatus": null,
+      "latencyMs": 20617,
+      "error": "GET https://www.torrentsbees.com/ failed: <urlopen error timed out>"
+    },
+    {
+      "slug": "torrentsnack",
+      "name": "TorrentSnack Games",
+      "homepage": "https://games.torrentsnack.com/",
+      "mirrors": [
+        "https://games.torrentsnack.com/"
+      ],
+      "enabled": false,
+      "status": "unreachable",
+      "httpStatus": null,
+      "latencyMs": 184,
+      "error": "GET https://games.torrentsnack.com/ failed: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "slug": "fapforfun",
+      "name": "FapForFun",
+      "homepage": "https://fapforfun.net/",
+      "mirrors": [
+        "https://fapforfun.net/"
+      ],
+      "enabled": false,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 858,
+      "error": null
+    },
+    {
+      "slug": "anidex",
+      "name": "AniDex",
+      "homepage": "https://anidex.info/",
+      "mirrors": [
+        "https://anidex.info/"
+      ],
+      "enabled": false,
+      "status": "unreachable",
+      "httpStatus": null,
+      "latencyMs": 76,
+      "error": "GET https://anidex.info/ failed: <urlopen error [Errno 111] Connection refused>"
+    },
+    {
+      "slug": "ggbases",
+      "name": "GGBases",
+      "homepage": "https://www.ggbases.com/",
+      "mirrors": [
+        "https://www.ggbases.com/",
+        "https://ggb.dlgal.com/"
+      ],
+      "enabled": false,
+      "status": "robots-blocked",
+      "httpStatus": null,
+      "latencyMs": null,
+      "error": "robots.txt disallows /magnet.so and /down.so, so magnets cannot be resolved without violating the site's rules."
+    },
+    {
+      "slug": "torrents2download",
+      "name": "Torrents2Download",
+      "homepage": "https://torrents2download.com/",
+      "mirrors": [
+        "https://torrents2download.com/"
+      ],
+      "enabled": false,
+      "status": "unreachable",
+      "httpStatus": null,
+      "latencyMs": 2160,
+      "error": "GET https://torrents2download.com/ failed: HTTP Error 503: HTTP 503"
+    },
+    {
+      "slug": "pcgamestorrents",
+      "name": "PCGamesTorrents",
+      "homepage": "https://pcgamestorrents.com/",
+      "mirrors": [
+        "https://pcgamestorrents.com/"
+      ],
+      "enabled": false,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 545,
+      "error": null
+    },
+    {
+      "slug": "1337x",
+      "name": "1337x",
+      "homepage": "https://1337x.to/",
+      "mirrors": [
+        "https://1337x.to/",
+        "https://1337x.st/",
+        "https://x1337x.ws/"
+      ],
+      "enabled": false,
+      "status": "unreachable",
+      "httpStatus": null,
+      "latencyMs": 534,
+      "error": "GET https://1337x.to/ failed: HTTP Error 403: HTTP 403"
+    },
+    {
+      "slug": "xxxadulttorrent",
+      "name": "xXxAdultTorrent",
+      "homepage": "https://xxxadulttorrent.org/",
+      "mirrors": [
+        "https://xxxadulttorrent.org/"
+      ],
+      "enabled": false,
+      "status": "unreachable",
+      "httpStatus": null,
+      "latencyMs": 233,
+      "error": "GET https://xxxadulttorrent.org/ failed: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)>"
+    },
+    {
+      "slug": "igg",
+      "name": "IGG Games",
+      "homepage": "https://igg-games.com/",
+      "mirrors": [
+        "https://igg-games.com/"
+      ],
+      "enabled": false,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 321,
+      "error": null
+    },
+    {
+      "slug": "gamestorrents",
+      "name": "Games Torrents",
+      "homepage": "https://www.gamestorrents.tv/",
+      "mirrors": [
+        "https://www.gamestorrents.tv/",
+        "https://www.gamestorrents.app/"
+      ],
+      "enabled": false,
+      "status": "ok",
+      "httpStatus": 200,
+      "latencyMs": 4690,
+      "error": null
+    }
+  ]
+}

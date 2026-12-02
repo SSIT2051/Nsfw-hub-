@@ -1,0 +1,119 @@
+name: Update torrent hub
+
+on:
+  schedule:
+    # Daily at 12:00 UTC: incremental update of every enabled source.
+    - cron: "0 12 * * *"
+    # Weekly full rebuild and maintenance on Sunday at 04:17 UTC.
+    - cron: "17 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Update mode"
+        type: choice
+        options:
+          - incremental
+          - full
+        default: incremental
+      sources:
+        description: "Comma-separated source slugs (empty = all enabled)"
+        required: false
+        default: ""
+      limit:
+        description: "Max entries per source (empty = no cap)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-torrent-hub
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore incremental state
+        uses: actions/cache@v4
+        with:
+          path: |
+            state/
+            cache/
+          key: torrent-hub-state-${{ github.run_id }}
+          restore-keys: |
+            torrent-hub-state-
+
+      - name: Build the feeds
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_SOURCES: ${{ inputs.sources }}
+          INPUT_LIMIT: ${{ inputs.limit }}
+        run: |
+          mode="${INPUT_MODE:-incremental}"
+          if [ "$SCHEDULE" = "17 4 * * 0" ]; then
+            mode="full"
+          fi
+
+          args=(--workers 4)
+          if [ "$mode" = "incremental" ]; then
+            # Daily run: one listing page per source, a small worker pool and a
+            # delay so a normal day is a short polite update.
+            args+=(--max-pages 1 --delay 0.8)
+            if [ -n "$INPUT_LIMIT" ]; then
+              args+=(--limit "$INPUT_LIMIT")
+            else
+              args+=(--limit 200)
+            fi
+          else
+            # Weekly run: full rebuild, every page.
+            args+=(--full --max-pages 4 --workers 6)
+            if [ -n "$INPUT_LIMIT" ]; then
+              args+=(--limit "$INPUT_LIMIT")
+            fi
+          fi
+
+          if [ -n "$INPUT_SOURCES" ]; then
+            IFS=',' read -ra sources <<< "$INPUT_SOURCES"
+            for source in "${sources[@]}"; do
+              source="$(echo "$source" | xargs)"
+              if [ -n "$source" ]; then
+                args+=(--source "$source")
+              fi
+            done
+          fi
+
+          echo "Mode: $mode"
+          echo "Args: ${args[*]}"
+          python3 -m nsfw_hub build "${args[@]}"
+
+      - name: Probe source health
+        continue-on-error: true
+        run: python3 -m nsfw_hub health
+
+      - name: Validate the feeds
+        run: python3 -m nsfw_hub check
+
+      - name: Commit the updated feeds
+        run: |
+          git add data/
+          if git diff --cached --quiet -- data/; then
+            echo "No feed changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update torrent hub feeds"
+          git push

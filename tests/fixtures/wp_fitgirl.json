@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "date": "2026-12-02T03:45:23",
+    "link": "https://fitgirl-repacks.site/game-a/",
+    "title": {"rendered": "Game A &#8211; v1.0"},
+    "content": {"rendered": "<p>Repack Size: 37 GB</p><a href=\"magnet:?xt=urn:btih:C7F181B1A587BC54D8D2FF3DE25930B5509317D1&#038;dn=Game+A&#038;tr=udp%3A%2F%2Ftracker.example%2Fannounce\">magnet</a>"}
+  },
+  {
+    "id": 2,
+    "date": "2026-12-02T03:45:23",
+    "link": "https://fitgirl-repacks.site/upcoming/",
+    "title": {"rendered": "Upcoming Repacks"},
+    "content": {"rendered": "<p>No magnets here</p>"}
+  }
+]
