@@ -245,9 +245,11 @@ Useful build options:
   plus validation.
 
 The workflow installs Playwright and Chromium for PCGamesTorrents and IGG, caches
-`state/` so incremental state survives between runs, and commits only `data/`. Enable **Settings → Actions → General → Workflow
-permissions → Read and write permissions** so the workflow can push the
-updated feeds.
+`state/` so incremental state survives between runs, and commits only `data/`.
+It checks out `main` and pushes `HEAD:main` explicitly, so scheduled runs still
+publish to `main` if the repository default branch is different. The repository
+token needs **Settings → Actions → General → Workflow permissions → Read and
+write permissions** to push the updated feeds.
 
 ## Add a feed to Hydra
 
@@ -324,11 +326,15 @@ pagination to the search-based adapters. A full crawl of LimeTorrents alone is
 
 ### Operational
 
-- The work is published on `openhands/torrent-sources` in PR #1. The initial
-  `main` branch is at the previous baseline commit, so the new sources reach
-  `main` when the PR is merged.
-- The `Tests` workflow passes on the PR. The `Update torrent hub` workflow needs
-  **Read and write** workflow permissions before its scheduled commits can push.
+- The work is merged to `main` (PRs #1–#3). The `Tests` workflow passes on
+  `main`, and the `Update torrent hub` workflow has been run on `main` with
+  both a full source set and a single-source incremental run. Both runs
+  validated the feeds and pushed a data commit to `main`.
+- The repository default branch is currently `openhands/torrent-sources`; the
+  maintenance job checks out and pushes `main` explicitly. Change the default
+  branch to `main` in Settings if you want the repository landing page and
+  scheduled workflow source to use `main` directly.
+- The latest raw feeds are served from `main` and are listed below.
 - The daily run is capped at 200 entries per source and 1 listing page; the
   weekly run is capped at 4 pages. The browser-backed and search-backed
   adapters apply their own lower caps. These caps keep the schedule polite but
