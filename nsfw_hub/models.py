@@ -35,6 +35,47 @@ class TorrentItem:
             "fileSize": self.file_size,
         }
 
+    def to_dict(self) -> dict[str, Any]:
+        """Full record persisted under data/meta for incremental runs."""
+        return {
+            "title": self.title,
+            "page_url": self.page_url,
+            "source": self.source,
+            "magnet": self.magnet,
+            "torrent_url": self.torrent_url,
+            "file_size": self.file_size,
+            "upload_date": self.upload_date,
+            "seeders": self.seeders,
+            "leechers": self.leechers,
+            "category": self.category,
+            "infohash": self.infohash,
+            "trackers": self.trackers,
+            "extra": self.extra,
+        }
+
+    @classmethod
+    def from_dict(cls, payload: Any) -> "TorrentItem | None":
+        if not isinstance(payload, dict):
+            return None
+        try:
+            return cls(
+                title=str(payload.get("title") or ""),
+                page_url=str(payload.get("page_url") or ""),
+                source=str(payload.get("source") or ""),
+                magnet=payload.get("magnet"),
+                torrent_url=payload.get("torrent_url"),
+                file_size=str(payload.get("file_size") or "N/A"),
+                upload_date=str(payload.get("upload_date") or ""),
+                seeders=payload.get("seeders"),
+                leechers=payload.get("leechers"),
+                category=str(payload.get("category") or ""),
+                infohash=payload.get("infohash"),
+                trackers=list(payload.get("trackers") or []),
+                extra=dict(payload.get("extra") or {}),
+            )
+        except (TypeError, ValueError):
+            return None
+
     def to_catalog(self) -> dict[str, Any]:
         """Rich record used by the hub UI and for auditing."""
         return {

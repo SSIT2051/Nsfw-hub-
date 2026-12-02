@@ -33,13 +33,31 @@ def combine_items(items: Iterable[TorrentItem]) -> list[TorrentItem]:
     combined: list[TorrentItem] = []
     for infohash, group in groups.items():
         chosen = max(group, key=_score)
+        # Keep the best available metadata from every copy of this info-hash.
+        known_size = next((item.file_size for item in group if item.file_size and item.file_size != "N/A"), None)
+        if known_size:
+            chosen.file_size = known_size
+        known_seeders = [item.seeders for item in group if item.seeders is not None]
+        if known_seeders:
+            chosen.seeders = max(known_seeders)
+        known_leechers = [item.leechers for item in group if item.leechers is not None]
+        if known_leechers:
+            chosen.leechers = max(known_leechers)
+        if not chosen.category:
+            chosen.category = next((item.category for item in group if item.category), "")
+        if not chosen.page_url:
+            chosen.page_url = next((item.page_url for item in group if item.page_url), "")
+
         sources: list[str] = []
         pages: list[str] = []
         for item in group:
-            if item.source not in sources:
-                sources.append(item.source)
-            if item.page_url and item.page_url not in pages:
-                pages.append(item.page_url)
+            # Preserve attribution from an earlier combine pass too.
+            for name in item.extra.get("sources") or [item.source]:
+                if name not in sources:
+                    sources.append(name)
+            for page in item.extra.get("source_pages") or ([item.page_url] if item.page_url else []):
+                if page and page not in pages:
+                    pages.append(page)
         chosen.extra = {
             **chosen.extra,
             "sources": sources,
@@ -104,5 +122,11 @@ def to_catalog(items: Iterable[TorrentItem]) -> dict:
     }
 
 
-def _score(item: TorrentItem) -> tuple[int, int, str]:
-    return (len(item.trackers), item.seeders or 0, item.upload_date)
+def _score(item: TorrentItem) -> tuple[int, int, int, str]:
+    # Prefer a record with a real size, then more trackers, then seeders.
+    return (
+        1 if item.file_size and item.file_size != "N/A" else 0,
+        len(item.trackers),
+        item.seeders if item.seeders is not None else -1,
+        item.upload_date,
+    )

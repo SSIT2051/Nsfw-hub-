@@ -21,11 +21,32 @@ info-hashes.
 | `data/hub-labeled.json` | Combined feed with `[Site A, Site B]` appended to titles so the source is visible in one list. |
 | `data/catalog.json` | Rich catalogue: title, source(s), page URL, info-hash, seeders, leechers, trackers, size, date. |
 | `data/sources.json` | Registry of every listed site: mirrors, kind, enabled/disabled, status, entry count, reason. |
+| `data/meta/<site>.json` | Rich per-source records kept so incremental runs do not lose seeders, category, page URL or trackers. Not a Hydra feed. |
 | `data/health.json` | Last homepage probe for every registered site (written by `health`). |
 
 Every Hydra feed contains exactly the two top-level fields Hydra expects
 (`name`, `downloads`) and exactly the four required entry fields (`title`,
 `uris`, `uploadDate`, `fileSize`). `uris` is always a magnet.
+
+## Current snapshot (2026-12-02)
+
+| Metric | Value |
+| --- | --- |
+| Torrent entries | 2,298 |
+| Distinct game keys | 2,169 |
+| General entries | 1,751 |
+| Adult entries | 547 |
+| With seeders reported | 1,902 |
+| With at least one seeder | 1,496 |
+| Entries with `N/A` size | 181 |
+| Torrents mirrored on 2+ sources | 207 |
+
+Per source: The Pirate Bay 1,521; FitGirl 315; CroTorrents 291; Sukebei 205;
+LimeTorrents 101; Tokyo Toshokan 75.
+
+This is a snapshot of the pages the builder currently reads, not a full crawl of
+every site. The gaps section below explains what is still missing.
+
 
 ## Source selection
 
@@ -180,6 +201,56 @@ https://raw.githubusercontent.com/SSIT2051/Nsfw-hub-/main/data/sources/fitgirl.j
 
 In Hydra: **Settings → Download Sources → Add Download Source**, paste the URL,
 validate, import.
+
+## What is still missing
+
+### Source coverage
+
+- Only 6 of the 21 registered sites are enabled. The missing general trackers
+  are 1337x (Cloudflare), GazelleGames (private), RARBG (defunct), TorrentsGames,
+  TorrentsBees, Download Games Torrents, PCGamesTorrents, Games Torrents,
+  TorrentSnack and IGG (DDL only). The missing adult sources are GGBases
+  (robots-blocked), FapForFun (DDL only), AniDex and xXxAdultTorrent.
+- The enabled sources are read as a snapshot, not a full crawl:
+  - The Pirate Bay uses the search API, which returns at most 100 rows per query.
+    The builder runs 23 game/repack/hentai queries, so it sees a slice of TPB,
+    not the whole Games/Porn categories.
+  - Tokyo Toshokan page 2 currently returns 403, so only the first 75 rows are
+    read.
+  - Sukebei is read through 11 search queries, not a full category walk.
+  - LimeTorrents reads 3 of ~200 Games pages.
+  - FitGirl reads 4 pages of 100 posts.
+  - CroTorrents reads 3 pages of 100 posts.
+
+To index much more, raise `--max-pages` and run a longer full build, or add
+pagination to the search-based adapters. A full crawl of LimeTorrents alone is
+~8,000 torrents.
+
+### Metadata quality
+
+- 396 entries have no seeder count. FitGirl and CroTorrents do not expose
+  seeders/leechers in their post pages, and TPB search results do not cover every
+  release.
+- 181 entries report `N/A` for size.
+- There is no torrent liveness check. A valid magnet can point at a swarm with
+  no peers; Hydra's green dot means the protocol is supported, not that peers
+  exist.
+- Title matching is fuzzy. `matchKey` groups 77 games with more than one
+  torrent, but editions such as "Game", "Game Deluxe Edition" and "Game
+  Repack" can still be separate keys.
+- Dates for LimeTorrents are derived from relative text ("48 minutes ago") when
+  the detail page has no absolute date.
+
+### Operational
+
+- The repo has not been pushed to GitHub yet.
+- The GitHub Actions workflow needs **Read and write** workflow permissions.
+- The daily run is capped at 200 entries per source and 1 listing page; the
+  weekly run is capped at 4 pages. These caps keep the schedule polite but mean
+  the index grows slowly.
+- Mirrors are listed in `data/sources.json`, but the adapters use each site's
+  primary live domain. There is no automatic mirror failover.
+- There is no web UI; the hub is JSON feeds plus a catalogue.
 
 ## Limitations
 

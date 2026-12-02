@@ -272,7 +272,9 @@ def match_key(title: str) -> str:
         " ",
         text,
     )
-    text = re.sub(r"[^a-z0-9]+", " ", text)
+    # Keep Unicode letters/digits so CJK and accented titles still get a key.
+    text = re.sub(r"[^\w]+", " ", text, flags=re.UNICODE)
+    text = text.replace("_", " ")
     return WHITESPACE_RE.sub(" ", text).strip()
 
 

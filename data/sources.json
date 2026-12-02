@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T18:14:50Z",
+  "generatedAt": "2026-12-02T18:38:59Z",
   "hub": {
     "feed": "hub.json",
     "labeledFeed": "hub-labeled.json",
@@ -27,7 +27,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 0.31
+      "durationSeconds": 0.21
     },
     {
       "slug": "tokyotosho",
@@ -50,7 +50,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 4.78
+      "durationSeconds": 0.76
     },
     {
       "slug": "sukebei",
@@ -71,7 +71,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 2.16
+      "durationSeconds": 2.15
     },
     {
       "slug": "limetorrents",
@@ -90,11 +90,11 @@
       "priority": 80,
       "notes": "Games category. Listing rows link to detail pages that carry the full magnet.",
       "feed": "sources/limetorrents.json",
-      "entries": 104,
+      "entries": 101,
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 0.22
+      "durationSeconds": 0.88
     },
     {
       "slug": "fitgirl",
@@ -115,7 +115,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 2.12
+      "durationSeconds": 2.08
     },
     {
       "slug": "crotorrents",
@@ -136,7 +136,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 1.51
+      "durationSeconds": 1.7
     },
     {
       "slug": "torrentsgames",

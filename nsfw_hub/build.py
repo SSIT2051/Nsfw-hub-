@@ -20,6 +20,7 @@ from .config import (
     HEALTH,
     HUB_FEED,
     HUB_LABELED_FEED,
+    META_DIR,
     MIN_FEED_ENTRIES,
     MIN_SHRINK_RATIO,
     PER_SOURCE_DIR,
@@ -115,7 +116,7 @@ def run_build(options: BuildOptions) -> BuildReport:
         selected = {result.slug for result in results}
         for spec in enabled_sources():
             if spec.slug not in selected:
-                combined_pool.extend(load_previous_feed(options.output_dir, spec.slug))
+                combined_pool.extend(load_previous_meta(options.output_dir, spec.slug))
     combined = combine_items(combined_pool)
     report = BuildReport(results=results, combined_count=len(combined))
 
@@ -178,7 +179,7 @@ def build_source(spec: SourceSpec, options: BuildOptions) -> SourceResult:
         result.requests = http.requests
         result.duration = time.monotonic() - started
 
-    old_items = [] if options.full else load_previous_feed(options.output_dir, spec.slug)
+    old_items = [] if options.full else load_previous_meta(options.output_dir, spec.slug)
 
     if result.status in {"error", "robots-blocked", "budget", "auth-required"}:
         result.items = old_items
@@ -227,6 +228,7 @@ def build_source(spec: SourceSpec, options: BuildOptions) -> SourceResult:
 
     if not options.dry_run:
         atomic_write_json(options.output_dir / PER_SOURCE_DIR / f"{spec.slug}.json", feed, indent=None)
+        write_meta(options.output_dir, spec.slug, merged)
         StateStore(options.state_dir).save(spec.slug, state)
 
     result.items = merged
@@ -277,6 +279,29 @@ def normalize_items(
             item.page_url = spec.homepage
         out.append(item)
     return out
+
+
+def load_previous_meta(output_dir: Path, slug: str) -> list[TorrentItem]:
+    """Load the rich per-source records, falling back to the strict feed."""
+    path = Path(output_dir) / META_DIR / f"{slug}.json"
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return load_previous_feed(output_dir, slug)
+    raw = payload.get("items", payload) if isinstance(payload, dict) else payload
+    if not isinstance(raw, list):
+        return load_previous_feed(output_dir, slug)
+    items = [TorrentItem.from_dict(entry) for entry in raw]
+    return [item for item in items if item is not None and item.infohash]
+
+
+def write_meta(output_dir: Path, slug: str, items: list[TorrentItem]) -> None:
+    payload = {
+        "source": slug,
+        "updated": now_iso(),
+        "items": [item.to_dict() for item in items],
+    }
+    atomic_write_json(Path(output_dir) / META_DIR / f"{slug}.json", payload, indent=None)
 
 
 def load_previous_feed(output_dir: Path, slug: str) -> list[TorrentItem]:
