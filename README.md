@@ -326,10 +326,10 @@ pagination to the search-based adapters. A full crawl of LimeTorrents alone is
 
 ### Operational
 
-- The work is merged to `main` (PRs #1–#3). The `Tests` workflow passes on
-  `main`, and the `Update torrent hub` workflow has been run on `main` with
-  both a full source set and a single-source incremental run. Both runs
-  validated the feeds and pushed a data commit to `main`.
+- The work is merged to `main` (PRs #1–#4). The `Tests` workflow passes on
+  `main`, and the `Update torrent hub` workflow has been run on `main` with a
+  two-source run and a single-source incremental run. Both runs validated the
+  feeds and pushed a data commit to `main`.
 - The repository default branch is currently `openhands/torrent-sources`; the
   maintenance job checks out and pushes `main` explicitly. Change the default
   branch to `main` in Settings if you want the repository landing page and
