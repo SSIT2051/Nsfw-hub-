@@ -40,6 +40,10 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
+        with:
+          # Scheduled runs use the default branch. The feeds are published on
+          # main, so build and push main even when the default branch differs.
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -123,4 +127,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update torrent hub feeds"
-          git push
+          git push origin HEAD:main
