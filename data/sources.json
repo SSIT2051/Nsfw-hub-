@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T13:58:46Z",
+  "generatedAt": "2026-12-06T20:14:20Z",
   "hub": {
     "feed": "hub.json",
     "labeledFeed": "hub-labeled.json",
@@ -29,11 +29,11 @@
       "priority": 100,
       "notes": "Uses the public APIBay JSON API (the official TPB search API). Queries the Games (400) and Porn (500) categories.",
       "feed": "sources/apibay.json",
-      "entries": 1522,
+      "entries": 1523,
       "status": "ok",
       "lastError": null,
-      "requests": 24,
-      "durationSeconds": 22.8
+      "requests": 4,
+      "durationSeconds": 2.85
     },
     {
       "slug": "tokyotosho",
@@ -56,11 +56,11 @@
       "priority": 90,
       "notes": "Hentai (Games) category. Magnets use base32 info-hashes; the builder converts them to 40-hex.",
       "feed": "sources/tokyotosho.json",
-      "entries": 75,
+      "entries": 76,
       "status": "ok",
       "lastError": null,
-      "requests": 3,
-      "durationSeconds": 1.35
+      "requests": 2,
+      "durationSeconds": 0.92
     },
     {
       "slug": "sukebei",
@@ -81,11 +81,11 @@
       "priority": 85,
       "notes": "Adult games via RSS search. robots.txt disallows /download, so the builder uses the published info-hash instead of the .torrent URL.",
       "feed": "sources/sukebei.json",
-      "entries": 0,
-      "status": "empty",
-      "lastError": null,
+      "entries": 205,
+      "status": "kept-previous",
+      "lastError": "source returned no new rows; previous feed kept",
       "requests": 45,
-      "durationSeconds": 1743.86
+      "durationSeconds": 1725.55
     },
     {
       "slug": "nyaa",
@@ -109,8 +109,8 @@
       "entries": 120,
       "status": "ok",
       "lastError": null,
-      "requests": 6,
-      "durationSeconds": 21.19
+      "requests": 3,
+      "durationSeconds": 6.34
     },
     {
       "slug": "limetorrents",
@@ -136,8 +136,8 @@
       "entries": 153,
       "status": "ok",
       "lastError": null,
-      "requests": 158,
-      "durationSeconds": 156.67
+      "requests": 2,
+      "durationSeconds": 0.72
     },
     {
       "slug": "fitgirl",
@@ -158,11 +158,11 @@
       "priority": 75,
       "notes": "WordPress REST API; magnets are embedded in the repack posts.",
       "feed": "sources/fitgirl.json",
-      "entries": 311,
+      "entries": 313,
       "status": "ok",
       "lastError": null,
-      "requests": 5,
-      "durationSeconds": 8.64
+      "requests": 2,
+      "durationSeconds": 3.37
     },
     {
       "slug": "crotorrents",
@@ -186,8 +186,8 @@
       "entries": 385,
       "status": "ok",
       "lastError": null,
-      "requests": 5,
-      "durationSeconds": 10.38
+      "requests": 2,
+      "durationSeconds": 1.89
     },
     {
       "slug": "torrentsgames",
@@ -412,11 +412,11 @@
       "priority": 82,
       "notes": "Owner-permitted robots override. Magnets are resolved through view.so -> magnet.so -> the JSON hash endpoint on ggb.dlgal.com. Publishes FapForFun and girlcelly releases.",
       "feed": "sources/ggbases.json",
-      "entries": 60,
+      "entries": 83,
       "status": "ok",
       "lastError": null,
-      "requests": 237,
-      "durationSeconds": 195.81
+      "requests": 68,
+      "durationSeconds": 45.36
     },
     {
       "slug": "ptorrents",
@@ -437,11 +437,11 @@
       "priority": 76,
       "notes": "Adult game category. The direct .torrent behind /dl.php is fetched and converted to a magnet.",
       "feed": "sources/ptorrents.json",
-      "entries": 0,
+      "entries": 20,
       "status": "budget",
       "lastError": "request budget of 150 reached",
       "requests": 150,
-      "durationSeconds": 84.34
+      "durationSeconds": 92.07
     },
     {
       "slug": "torrents2download",
@@ -487,11 +487,11 @@
       "priority": 72,
       "notes": "WordPress REST lists the posts; the magnet sits behind a JavaScript url-generator.php. A headless Chromium (Playwright) resolves the download button. Requires playwright; its Chromium is auto-detected.",
       "feed": "sources/pcgamestorrents.json",
-      "entries": 30,
+      "entries": 51,
       "status": "ok",
       "lastError": null,
-      "requests": 33,
-      "durationSeconds": 304.6
+      "requests": 24,
+      "durationSeconds": 189.27
     },
     {
       "slug": "1337x",
@@ -515,11 +515,11 @@
       "priority": 88,
       "notes": "The official domains answer with a Cloudflare challenge. The adapter uses the working 1337x.pro mirror, which allows / in robots.txt, supports POST search and exposes the real Info Hash on detail pages.",
       "feed": "sources/1337x.json",
-      "entries": 120,
+      "entries": 200,
       "status": "ok",
       "lastError": null,
-      "requests": 130,
-      "durationSeconds": 112.11
+      "requests": 119,
+      "durationSeconds": 138.09
     },
     {
       "slug": "xxxadulttorrent",
@@ -565,11 +565,11 @@
       "priority": 65,
       "notes": "WordPress game posts with bluemediafiles generators. A headless Chromium resolves GoFile/1Fichier links, which are emitted in the separate DDL feed because they are not magnets.",
       "feed": "sources/igg.json",
-      "entries": 15,
+      "entries": 21,
       "status": "ok",
       "lastError": null,
-      "requests": 36,
-      "durationSeconds": 199.41
+      "requests": 15,
+      "durationSeconds": 79.47
     },
     {
       "slug": "gamestorrents",
