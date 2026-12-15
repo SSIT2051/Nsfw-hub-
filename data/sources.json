@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T03:31:21Z",
+  "generatedAt": "2026-12-15T09:47:45Z",
   "hub": {
     "feed": "hub.json",
     "labeledFeed": "hub-labeled.json",
@@ -33,7 +33,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 4,
-      "durationSeconds": 5.51
+      "durationSeconds": 4.23
     },
     {
       "slug": "tokyotosho",
@@ -57,10 +57,10 @@
       "notes": "Hentai (Games) category. Magnets use base32 info-hashes; the builder converts them to 40-hex.",
       "feed": "sources/tokyotosho.json",
       "entries": 75,
-      "status": "ok",
-      "lastError": null,
-      "requests": 2,
-      "durationSeconds": 0.7
+      "status": "kept-previous",
+      "lastError": "source returned no new rows; previous feed kept",
+      "requests": 5,
+      "durationSeconds": 91.59
     },
     {
       "slug": "sukebei",
@@ -85,7 +85,7 @@
       "status": "kept-previous",
       "lastError": "source returned no new rows; previous feed kept",
       "requests": 45,
-      "durationSeconds": 1705.5
+      "durationSeconds": 1705.3
     },
     {
       "slug": "nyaa",
@@ -110,7 +110,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 3,
-      "durationSeconds": 6.17
+      "durationSeconds": 5.95
     },
     {
       "slug": "limetorrents",
@@ -133,11 +133,11 @@
       "priority": 80,
       "notes": "Games category. Listing rows link to detail pages that carry the full magnet.",
       "feed": "sources/limetorrents.json",
-      "entries": 147,
+      "entries": 187,
       "status": "ok",
       "lastError": null,
       "requests": 42,
-      "durationSeconds": 32.55
+      "durationSeconds": 32.49
     },
     {
       "slug": "fitgirl",
@@ -158,11 +158,11 @@
       "priority": 75,
       "notes": "WordPress REST API; magnets are embedded in the repack posts.",
       "feed": "sources/fitgirl.json",
-      "entries": 313,
+      "entries": 316,
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 2.64
+      "durationSeconds": 2.55
     },
     {
       "slug": "crotorrents",
@@ -183,11 +183,11 @@
       "priority": 70,
       "notes": "WordPress REST API; magnets are embedded in the posts. robots.txt sets Crawl-delay: 3, which the client honours.",
       "feed": "sources/crotorrents.json",
-      "entries": 389,
+      "entries": 390,
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 1.52
+      "durationSeconds": 1.19
     },
     {
       "slug": "torrentsgames",
@@ -412,11 +412,11 @@
       "priority": 82,
       "notes": "Owner-permitted robots override. Magnets are resolved through view.so -> magnet.so -> the JSON hash endpoint on ggb.dlgal.com. Publishes FapForFun and girlcelly releases.",
       "feed": "sources/ggbases.json",
-      "entries": 80,
+      "entries": 81,
       "status": "ok",
       "lastError": null,
-      "requests": 39,
-      "durationSeconds": 33.04
+      "requests": 7,
+      "durationSeconds": 10.7
     },
     {
       "slug": "ptorrents",
@@ -441,7 +441,7 @@
       "status": "budget",
       "lastError": "request budget of 150 reached",
       "requests": 150,
-      "durationSeconds": 81.25
+      "durationSeconds": 79.65
     },
     {
       "slug": "torrents2download",
@@ -487,11 +487,11 @@
       "priority": 72,
       "notes": "WordPress REST lists the posts; the magnet sits behind a JavaScript url-generator.php. A headless Chromium (Playwright) resolves the download button. Requires playwright; its Chromium is auto-detected.",
       "feed": "sources/pcgamestorrents.json",
-      "entries": 52,
+      "entries": 82,
       "status": "ok",
       "lastError": null,
-      "requests": 25,
-      "durationSeconds": 203.44
+      "requests": 33,
+      "durationSeconds": 248.82
     },
     {
       "slug": "1337x",
@@ -518,8 +518,8 @@
       "entries": 200,
       "status": "ok",
       "lastError": null,
-      "requests": 119,
-      "durationSeconds": 151.21
+      "requests": 39,
+      "durationSeconds": 37.4
     },
     {
       "slug": "xxxadulttorrent",
@@ -565,11 +565,11 @@
       "priority": 65,
       "notes": "WordPress game posts with bluemediafiles generators. A headless Chromium resolves GoFile/1Fichier links, which are emitted in the separate DDL feed because they are not magnets.",
       "feed": "sources/igg.json",
-      "entries": 22,
+      "entries": 28,
       "status": "ok",
       "lastError": null,
-      "requests": 17,
-      "durationSeconds": 91.18
+      "requests": 15,
+      "durationSeconds": 82.97
     },
     {
       "slug": "gamestorrents",
