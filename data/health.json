@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T09:49:44Z",
+  "generatedAt": "2026-12-16T05:59:43Z",
   "sources": [
     {
       "slug": "apibay",
@@ -13,7 +13,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 1906,
+      "latencyMs": 1672,
       "error": null
     },
     {
@@ -28,7 +28,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 497,
+      "latencyMs": 591,
       "error": null
     },
     {
@@ -41,8 +41,8 @@
       "enabled": true,
       "status": "unreachable",
       "httpStatus": null,
-      "latencyMs": 59674,
-      "error": "GET https://sukebei.nyaa.si/ failed: <urlopen error timed out>"
+      "latencyMs": 40272,
+      "error": "GET https://sukebei.nyaa.si/ failed: <urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
       "slug": "nyaa",
@@ -54,7 +54,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 987,
+      "latencyMs": 1218,
       "error": null
     },
     {
@@ -69,7 +69,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 96,
+      "latencyMs": 80,
       "error": null
     },
     {
@@ -82,7 +82,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 2147,
+      "latencyMs": 1754,
       "error": null
     },
     {
@@ -95,7 +95,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 388,
+      "latencyMs": 821,
       "error": null
     },
     {
@@ -109,7 +109,7 @@
       "enabled": false,
       "status": "unreachable",
       "httpStatus": null,
-      "latencyMs": 20844,
+      "latencyMs": 20703,
       "error": "GET https://torrentsgames.net/ failed: <urlopen error timed out>"
     },
     {
@@ -135,7 +135,7 @@
       "enabled": false,
       "status": "robots-blocked",
       "httpStatus": null,
-      "latencyMs": 394,
+      "latencyMs": 267,
       "error": "robots.txt disallows https://downloadgamestorrents.com/"
     },
     {
@@ -149,7 +149,7 @@
       "enabled": false,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 5675,
+      "latencyMs": 7434,
       "error": null
     },
     {
@@ -163,7 +163,7 @@
       "enabled": false,
       "status": "unreachable",
       "httpStatus": null,
-      "latencyMs": 21006,
+      "latencyMs": 20682,
       "error": "GET https://www.torrentsbees.com/ failed: <urlopen error timed out>"
     },
     {
@@ -176,7 +176,7 @@
       "enabled": false,
       "status": "unreachable",
       "httpStatus": null,
-      "latencyMs": 90,
+      "latencyMs": 95,
       "error": "GET https://games.torrentsnack.com/ failed: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)>"
     },
     {
@@ -189,7 +189,7 @@
       "enabled": false,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 658,
+      "latencyMs": 670,
       "error": null
     },
     {
@@ -202,7 +202,7 @@
       "enabled": false,
       "status": "unreachable",
       "httpStatus": null,
-      "latencyMs": 66,
+      "latencyMs": 43,
       "error": "GET https://anidex.info/ failed: <urlopen error [Errno 111] Connection refused>"
     },
     {
@@ -216,7 +216,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 1013,
+      "latencyMs": 961,
       "error": null
     },
     {
@@ -229,7 +229,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 521,
+      "latencyMs": 308,
       "error": null
     },
     {
@@ -242,7 +242,7 @@
       "enabled": false,
       "status": "unreachable",
       "httpStatus": null,
-      "latencyMs": 599,
+      "latencyMs": 614,
       "error": "GET https://torrents2download.com/ failed: HTTP Error 503: HTTP 503"
     },
     {
@@ -255,7 +255,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 247,
+      "latencyMs": 570,
       "error": null
     },
     {
@@ -271,7 +271,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 472,
+      "latencyMs": 554,
       "error": null
     },
     {
@@ -284,7 +284,7 @@
       "enabled": false,
       "status": "unreachable",
       "httpStatus": null,
-      "latencyMs": 303,
+      "latencyMs": 130,
       "error": "GET https://xxxadulttorrent.org/ failed: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)>"
     },
     {
@@ -297,7 +297,7 @@
       "enabled": true,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 141,
+      "latencyMs": 184,
       "error": null
     },
     {
@@ -311,7 +311,7 @@
       "enabled": false,
       "status": "ok",
       "httpStatus": 200,
-      "latencyMs": 961,
+      "latencyMs": 987,
       "error": null
     }
   ]
