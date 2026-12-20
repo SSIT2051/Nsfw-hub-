@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T10:50:37Z",
+  "generatedAt": "2026-12-20T17:07:17Z",
   "hub": {
     "feed": "hub.json",
     "labeledFeed": "hub-labeled.json",
@@ -29,11 +29,11 @@
       "priority": 100,
       "notes": "Uses the public APIBay JSON API (the official TPB search API). Queries the Games (400) and Porn (500) categories.",
       "feed": "sources/apibay.json",
-      "entries": 0,
-      "status": "empty",
-      "lastError": null,
+      "entries": 1523,
+      "status": "kept-previous",
+      "lastError": "source returned no new rows; previous feed kept",
       "requests": 2,
-      "durationSeconds": 0.14
+      "durationSeconds": 0.12
     },
     {
       "slug": "tokyotosho",
@@ -59,8 +59,8 @@
       "entries": 75,
       "status": "ok",
       "lastError": null,
-      "requests": 3,
-      "durationSeconds": 1.28
+      "requests": 2,
+      "durationSeconds": 1.59
     },
     {
       "slug": "sukebei",
@@ -81,11 +81,11 @@
       "priority": 85,
       "notes": "Adult games via RSS search. robots.txt disallows /download, so the builder uses the published info-hash instead of the .torrent URL.",
       "feed": "sources/sukebei.json",
-      "entries": 0,
-      "status": "empty",
-      "lastError": null,
+      "entries": 205,
+      "status": "kept-previous",
+      "lastError": "source returned no new rows; previous feed kept",
       "requests": 45,
-      "durationSeconds": 1705.47
+      "durationSeconds": 1706.91
     },
     {
       "slug": "nyaa",
@@ -109,8 +109,8 @@
       "entries": 120,
       "status": "ok",
       "lastError": null,
-      "requests": 6,
-      "durationSeconds": 21.2
+      "requests": 3,
+      "durationSeconds": 6.38
     },
     {
       "slug": "limetorrents",
@@ -133,11 +133,11 @@
       "priority": 80,
       "notes": "Games category. Listing rows link to detail pages that carry the full magnet.",
       "feed": "sources/limetorrents.json",
-      "entries": 120,
+      "entries": 160,
       "status": "ok",
       "lastError": null,
-      "requests": 125,
-      "durationSeconds": 2509.28
+      "requests": 42,
+      "durationSeconds": 33.89
     },
     {
       "slug": "fitgirl",
@@ -161,8 +161,8 @@
       "entries": 311,
       "status": "ok",
       "lastError": null,
-      "requests": 5,
-      "durationSeconds": 17.98
+      "requests": 2,
+      "durationSeconds": 7.49
     },
     {
       "slug": "crotorrents",
@@ -186,8 +186,8 @@
       "entries": 387,
       "status": "ok",
       "lastError": null,
-      "requests": 5,
-      "durationSeconds": 10.42
+      "requests": 2,
+      "durationSeconds": 1.41
     },
     {
       "slug": "torrentsgames",
@@ -412,11 +412,11 @@
       "priority": 82,
       "notes": "Owner-permitted robots override. Magnets are resolved through view.so -> magnet.so -> the JSON hash endpoint on ggb.dlgal.com. Publishes FapForFun and girlcelly releases.",
       "feed": "sources/ggbases.json",
-      "entries": 60,
+      "entries": 80,
       "status": "ok",
       "lastError": null,
-      "requests": 221,
-      "durationSeconds": 214.76
+      "requests": 32,
+      "durationSeconds": 33.52
     },
     {
       "slug": "ptorrents",
@@ -437,11 +437,11 @@
       "priority": 76,
       "notes": "Adult game category. The direct .torrent behind /dl.php is fetched and converted to a magnet.",
       "feed": "sources/ptorrents.json",
-      "entries": 0,
+      "entries": 20,
       "status": "budget",
       "lastError": "request budget of 150 reached",
       "requests": 150,
-      "durationSeconds": 84.53
+      "durationSeconds": 79.38
     },
     {
       "slug": "torrents2download",
@@ -490,8 +490,8 @@
       "entries": 30,
       "status": "ok",
       "lastError": null,
-      "requests": 33,
-      "durationSeconds": 318.55
+      "requests": 2,
+      "durationSeconds": 1.2
     },
     {
       "slug": "1337x",
@@ -515,11 +515,11 @@
       "priority": 88,
       "notes": "The official domains answer with a Cloudflare challenge. The adapter uses the working 1337x.pro mirror, which allows / in robots.txt, supports POST search and exposes the real Info Hash on detail pages.",
       "feed": "sources/1337x.json",
-      "entries": 120,
+      "entries": 200,
       "status": "ok",
       "lastError": null,
-      "requests": 130,
-      "durationSeconds": 119.84
+      "requests": 119,
+      "durationSeconds": 149.42
     },
     {
       "slug": "xxxadulttorrent",
@@ -568,8 +568,8 @@
       "entries": 15,
       "status": "ok",
       "lastError": null,
-      "requests": 37,
-      "durationSeconds": 209.75
+      "requests": 2,
+      "durationSeconds": 0.32
     },
     {
       "slug": "gamestorrents",
