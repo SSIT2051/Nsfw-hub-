@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T19:24:38Z",
+  "generatedAt": "2026-12-31T19:51:04Z",
   "hub": {
     "feed": "hub.json",
     "labeledFeed": "hub-labeled.json",
@@ -60,7 +60,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 1.68
+      "durationSeconds": 1.1
     },
     {
       "slug": "sukebei",
@@ -85,7 +85,7 @@
       "status": "kept-previous",
       "lastError": "source returned no new rows; previous feed kept",
       "requests": 45,
-      "durationSeconds": 1697.83
+      "durationSeconds": 1704.75
     },
     {
       "slug": "nyaa",
@@ -110,7 +110,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 3,
-      "durationSeconds": 6.29
+      "durationSeconds": 6.08
     },
     {
       "slug": "limetorrents",
@@ -133,11 +133,11 @@
       "priority": 80,
       "notes": "Games category. Listing rows link to detail pages that carry the full magnet.",
       "feed": "sources/limetorrents.json",
-      "entries": 280,
+      "entries": 317,
       "status": "ok",
       "lastError": null,
-      "requests": 42,
-      "durationSeconds": 32.53
+      "requests": 39,
+      "durationSeconds": 30.2
     },
     {
       "slug": "fitgirl",
@@ -158,11 +158,11 @@
       "priority": 75,
       "notes": "WordPress REST API; magnets are embedded in the repack posts.",
       "feed": "sources/fitgirl.json",
-      "entries": 326,
+      "entries": 331,
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 2.39
+      "durationSeconds": 5.81
     },
     {
       "slug": "crotorrents",
@@ -183,11 +183,11 @@
       "priority": 70,
       "notes": "WordPress REST API; magnets are embedded in the posts. robots.txt sets Crawl-delay: 3, which the client honours.",
       "feed": "sources/crotorrents.json",
-      "entries": 396,
+      "entries": 397,
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 1.67
+      "durationSeconds": 2.76
     },
     {
       "slug": "torrentsgames",
@@ -415,8 +415,8 @@
       "entries": 81,
       "status": "ok",
       "lastError": null,
-      "requests": 2,
-      "durationSeconds": 3.87
+      "requests": 3,
+      "durationSeconds": 4.91
     },
     {
       "slug": "ptorrents",
@@ -441,7 +441,7 @@
       "status": "budget",
       "lastError": "request budget of 150 reached",
       "requests": 150,
-      "durationSeconds": 81.44
+      "durationSeconds": 81.13
     },
     {
       "slug": "torrents2download",
@@ -488,10 +488,10 @@
       "notes": "WordPress REST lists the posts; the magnet sits behind a JavaScript url-generator.php. A headless Chromium (Playwright) resolves the download button. Requires playwright; its Chromium is auto-detected.",
       "feed": "sources/pcgamestorrents.json",
       "entries": 108,
-      "status": "ok",
-      "lastError": null,
-      "requests": 33,
-      "durationSeconds": 244.95
+      "status": "kept-previous",
+      "lastError": "source returned no new rows; previous feed kept",
+      "requests": 2,
+      "durationSeconds": 0.71
     },
     {
       "slug": "1337x",
@@ -519,7 +519,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 39,
-      "durationSeconds": 36.43
+      "durationSeconds": 58.18
     },
     {
       "slug": "xxxadulttorrent",
@@ -568,8 +568,8 @@
       "entries": 34,
       "status": "ok",
       "lastError": null,
-      "requests": 15,
-      "durationSeconds": 77.38
+      "requests": 16,
+      "durationSeconds": 11.41
     },
     {
       "slug": "gamestorrents",
