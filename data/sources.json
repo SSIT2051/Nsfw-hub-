@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T19:51:04Z",
+  "generatedAt": "2027-01-01T19:48:08Z",
   "hub": {
     "feed": "hub.json",
     "labeledFeed": "hub-labeled.json",
@@ -33,7 +33,7 @@
       "status": "kept-previous",
       "lastError": "source returned no new rows; previous feed kept",
       "requests": 2,
-      "durationSeconds": 0.12
+      "durationSeconds": 0.15
     },
     {
       "slug": "tokyotosho",
@@ -60,7 +60,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 1.1
+      "durationSeconds": 0.66
     },
     {
       "slug": "sukebei",
@@ -85,7 +85,7 @@
       "status": "kept-previous",
       "lastError": "source returned no new rows; previous feed kept",
       "requests": 45,
-      "durationSeconds": 1704.75
+      "durationSeconds": 1705.26
     },
     {
       "slug": "nyaa",
@@ -110,7 +110,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 3,
-      "durationSeconds": 6.08
+      "durationSeconds": 5.95
     },
     {
       "slug": "limetorrents",
@@ -133,11 +133,11 @@
       "priority": 80,
       "notes": "Games category. Listing rows link to detail pages that carry the full magnet.",
       "feed": "sources/limetorrents.json",
-      "entries": 317,
+      "entries": 357,
       "status": "ok",
       "lastError": null,
-      "requests": 39,
-      "durationSeconds": 30.2
+      "requests": 42,
+      "durationSeconds": 32.57
     },
     {
       "slug": "fitgirl",
@@ -158,11 +158,11 @@
       "priority": 75,
       "notes": "WordPress REST API; magnets are embedded in the repack posts.",
       "feed": "sources/fitgirl.json",
-      "entries": 331,
+      "entries": 335,
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 5.81
+      "durationSeconds": 4.34
     },
     {
       "slug": "crotorrents",
@@ -183,11 +183,11 @@
       "priority": 70,
       "notes": "WordPress REST API; magnets are embedded in the posts. robots.txt sets Crawl-delay: 3, which the client honours.",
       "feed": "sources/crotorrents.json",
-      "entries": 397,
+      "entries": 400,
       "status": "ok",
       "lastError": null,
       "requests": 2,
-      "durationSeconds": 2.76
+      "durationSeconds": 1.68
     },
     {
       "slug": "torrentsgames",
@@ -415,8 +415,8 @@
       "entries": 81,
       "status": "ok",
       "lastError": null,
-      "requests": 3,
-      "durationSeconds": 4.91
+      "requests": 2,
+      "durationSeconds": 3.39
     },
     {
       "slug": "ptorrents",
@@ -441,7 +441,7 @@
       "status": "budget",
       "lastError": "request budget of 150 reached",
       "requests": 150,
-      "durationSeconds": 81.13
+      "durationSeconds": 78.94
     },
     {
       "slug": "torrents2download",
@@ -491,7 +491,7 @@
       "status": "kept-previous",
       "lastError": "source returned no new rows; previous feed kept",
       "requests": 2,
-      "durationSeconds": 0.71
+      "durationSeconds": 0.81
     },
     {
       "slug": "1337x",
@@ -519,7 +519,7 @@
       "status": "ok",
       "lastError": null,
       "requests": 39,
-      "durationSeconds": 58.18
+      "durationSeconds": 30.47
     },
     {
       "slug": "xxxadulttorrent",
@@ -568,8 +568,8 @@
       "entries": 34,
       "status": "ok",
       "lastError": null,
-      "requests": 16,
-      "durationSeconds": 11.41
+      "requests": 18,
+      "durationSeconds": 14.77
     },
     {
       "slug": "gamestorrents",
